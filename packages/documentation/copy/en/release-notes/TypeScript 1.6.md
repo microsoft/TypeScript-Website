@@ -26,7 +26,7 @@ var x = foo as any;
 
 #### Using React
 
-To use JSX-support with React you should use the [React typings](https://github.com/borisyankov/DefinitelyTyped/tree/master/react). These typings define the `JSX` namespace so that TypeScript can correctly check JSX expressions for React. For example:
+To use JSX-support with React you should use the [React typings](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react). These typings define the `JSX` namespace so that TypeScript can correctly check JSX expressions for React. For example:
 
 ```ts
 /// <reference path="react.d.ts" />
