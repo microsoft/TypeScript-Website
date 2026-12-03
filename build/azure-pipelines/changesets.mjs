@@ -87,24 +87,50 @@ function getChangelogEntry(packageDir, version) {
   return content.join("\n").trim();
 }
 
-function getPackageDirs() {
-  const packages = JSON.parse(run("pnpm", ["list", "--recursive", "--depth", "-1", "--json"]));
-  return new Map(packages.map(pkg => [pkg.name, pkg.path]));
+function listPackages() {
+  return JSON.parse(run("pnpm", ["list", "--recursive", "--depth", "-1", "--json"]));
 }
 
+function getPackageDirs() {
+  return new Map(listPackages().map(pkg => [pkg.name, pkg.path]));
+}
+
+function hasRelease(tag) {
+  try {
+    githubApi(`releases/tags/${tag}`);
+    return true;
+  }
+  catch (error) {
+    if (/"status":\s*"404"/.test(error.stdout ?? "")) return false;
+    throw error;
+  }
+}
+
+// Tags new package versions, then creates a release for every public
+// package whose current version tag has none. Checking all packages lets
+// a rerun finish releases for tags pushed by a run that failed partway.
 function tagReleases() {
   const tags = changesetOutput(["git-tag"]).split("\n").filter(Boolean).map(line => JSON.parse(line));
-  if (tags.length === 0) return;
+  if (tags.length > 0) push(tags.map(({ tag }) => `refs/tags/${tag}`));
 
-  push(tags.map(({ tag }) => `refs/tags/${tag}`));
-  const packageDirs = getPackageDirs();
-  for (const { tag, packageName } of tags) {
-    const version = tag.slice(packageName.length + 1);
+  const remoteTags = new Set(
+    run("git", ["ls-remote", "--tags", `https://github.com/${repository}.git`])
+      .split("\n")
+      .map(line => line.split("\t")[1]?.replace(/^refs\/tags\//, ""))
+      .filter(Boolean),
+  );
+  for (const pkg of listPackages()) {
+    if (pkg.private) continue;
+    const tag = `${pkg.name}@${pkg.version}`;
+    if (!remoteTags.has(tag) || hasRelease(tag)) continue;
+
+    const body = getChangelogEntry(pkg.path, pkg.version);
+    if (!body) throw new Error(`No CHANGELOG.md entry found for ${tag}.`);
     const release = githubApi("releases", "POST", {
       tag_name: tag,
       name: tag,
-      body: getChangelogEntry(packageDirs.get(packageName), version),
-      prerelease: version.includes("-"),
+      body,
+      prerelease: pkg.version.includes("-"),
     });
     console.log(`Created ${release.html_url}`);
   }
