@@ -7,7 +7,6 @@ import os from "node:os";
 import path from "node:path";
 
 const pipelinePath = "build/azure-pipelines/changesets.yml";
-const maxBodyLength = 60000;
 
 function requiredEnv(name) {
   const value = process.env[name];
@@ -55,44 +54,22 @@ function push(args) {
   });
 }
 
-// Returns the CHANGELOG.md section for a version, the same section
-// changesets/action uses for version PR bodies and release notes.
+// Returns the `## <version>` section of a package's CHANGELOG.md.
+// Changesets writes these headings and indents changeset text under
+// list items, so a line starting with `#` or `##` always ends a section.
 function getChangelogEntry(packageDir, version) {
   const changelogPath = path.join(packageDir, "CHANGELOG.md");
   if (!fs.existsSync(changelogPath)) return "";
 
-  let fence;
-  let depth;
-  const content = [];
-  for (const line of fs.readFileSync(changelogPath, "utf8").split(/\r?\n/)) {
-    const fenceMatch = /^ {0,3}(`{3,}|~{3,})/.exec(line);
-    if (fence) {
-      if (fenceMatch && fenceMatch[1][0] === fence[0] && fenceMatch[1].length >= fence.length) fence = undefined;
-    }
-    else if (fenceMatch) {
-      fence = fenceMatch[1];
-    }
-    else {
-      const heading = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/.exec(line);
-      if (heading) {
-        if (depth === undefined) {
-          if ((heading[2] ?? "").trim() === version) depth = heading[1].length;
-          continue;
-        }
-        if (heading[1].length <= depth) break;
-      }
-    }
-    if (depth !== undefined) content.push(line);
-  }
-  return content.join("\n").trim();
+  const lines = fs.readFileSync(changelogPath, "utf8").split(/\r?\n/);
+  const start = lines.findIndex(line => line.trim() === `## ${version}`);
+  if (start === -1) return "";
+  const end = lines.findIndex((line, i) => i > start && /^##? /.test(line));
+  return lines.slice(start + 1, end === -1 ? undefined : end).join("\n").trim();
 }
 
 function listPackages() {
   return JSON.parse(run("pnpm", ["list", "--recursive", "--depth", "-1", "--json"]));
-}
-
-function getPackageDirs() {
-  return new Map(listPackages().map(pkg => [pkg.name, pkg.path]));
 }
 
 function hasRelease(tag) {
@@ -136,32 +113,9 @@ function tagReleases() {
   }
 }
 
-function createBody(baseBranch, releases, preState, includeEntries) {
-  const lines = [
-    `This PR was opened by the Changesets pipeline (\`${pipelinePath}\`). When you're ready to do a release, you can merge this and the packages will be published to npm automatically. If you're not ready to do a release yet, that's fine, whenever you add more changesets to ${baseBranch}, this PR will be updated.`,
-    "",
-  ];
-  if (preState?.mode === "pre") {
-    lines.push(
-      `> [!IMPORTANT]`,
-      `> \`${baseBranch}\` is in **pre mode**, so this branch contains prereleases. To exit pre mode, run \`changeset pre exit\` on \`${baseBranch}\`.`,
-      "",
-    );
-  }
-  lines.push("# Releases", "");
-  if (!includeEntries) {
-    lines.push("> The changelog information of each package has been omitted from this message, as the content exceeds the size limit.", "");
-  }
-  for (const { name, newVersion, entry } of releases) {
-    lines.push(`## ${name}@${newVersion}`, "");
-    if (includeEntries && entry) lines.push(entry, "");
-  }
-  return lines.join("\n");
-}
-
 function versionPackages(baseBranch, plan) {
   const versionBranch = `changeset-release/${baseBranch}`;
-  const title = plan.preState?.mode === "pre" ? `Version Packages (${plan.preState.tag})` : "Version Packages";
+  const title = "Version Packages";
 
   run("git", ["switch", "--force-create", versionBranch]);
   process.stdout.write(run("pnpm", ["changeset", "version"]));
@@ -169,15 +123,20 @@ function versionPackages(baseBranch, plan) {
   run("git", ["-c", "core.hooksPath=/dev/null", "commit", "--message", title]);
   push(["--force", `HEAD:refs/heads/${versionBranch}`]);
 
-  const bumpOrder = ["major", "minor", "patch"];
-  const packageDirs = getPackageDirs();
-  const releases = plan.releases
-    .filter(release => release.type !== "none")
-    .sort((a, b) => bumpOrder.indexOf(a.type) - bumpOrder.indexOf(b.type))
-    .map(release => ({ ...release, entry: getChangelogEntry(packageDirs.get(release.name), release.newVersion) }));
-
-  let body = createBody(baseBranch, releases, plan.preState, true);
-  if (body.length > maxBodyLength) body = createBody(baseBranch, releases, plan.preState, false);
+  const packageDirs = new Map(listPackages().map(pkg => [pkg.name, pkg.path]));
+  const lines = [
+    `This PR was opened by the Changesets pipeline (\`${pipelinePath}\`). When you're ready to do a release, you can merge this and the packages will be published to npm automatically. If you're not ready to do a release yet, that's fine, whenever you add more changesets to ${baseBranch}, this PR will be updated.`,
+    "",
+    "# Releases",
+    "",
+  ];
+  for (const { name, newVersion, type } of plan.releases) {
+    if (type === "none") continue;
+    lines.push(`## ${name}@${newVersion}`, "");
+    const entry = getChangelogEntry(packageDirs.get(name), newVersion);
+    if (entry) lines.push(entry, "");
+  }
+  const body = lines.join("\n");
 
   const [owner] = repository.split("/");
   const query = new URLSearchParams({ state: "open", base: baseBranch, head: `${owner}:${versionBranch}` });
