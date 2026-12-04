@@ -37,7 +37,7 @@ jobs:
 
           - template: /build/azure-pipelines/steps/create-github-app-token.yml@self
             parameters:
-              azureSubscription: typescript-automation-signing
+              azureSubscription: typescript-website-signing
               repositories: TypeScript-Website
               permissions: contents:write,pull_requests:write
               insertSteps:
