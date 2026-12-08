@@ -31,7 +31,7 @@ export class NativeCompiler {
   private symlinkKey = ""
   private readonly discoverDependencies: ReturnType<typeof corsaDiscovery>
 
-  constructor(private readonly api: API, private readonly transport: WasmTransport, ast: typeof Ast) {
+  constructor(private readonly api: API, private readonly transport: WasmTransport, private readonly ast: typeof Ast) {
     this.discoverDependencies = corsaDiscovery(api, ast)
   }
 
@@ -158,7 +158,8 @@ export class NativeCompiler {
         const position = document.positionAt(match.index + match[0].lastIndexOf("?"))
         if (position.line === 0) continue
         const offset = document.offsetAt({ line: position.line - 1, character: position.character })
-        const node = findNodeAtPosition(sourceFile, offset) ?? findNodeAtPosition(sourceFile, Math.max(0, offset - 1))
+        const node =
+          this.findTokenAtPosition(sourceFile, offset) ?? this.findTokenAtPosition(sourceFile, Math.max(0, offset - 1))
         if (!node) continue
         const checker = program.getProject().checker
         const typeText = checker.typeToString(checker.getTypeAtLocation(node), node).replace(/\r?\n\s*/g, " ")
@@ -170,6 +171,13 @@ export class NativeCompiler {
       }
       result[fileName] = queries
     }
+  }
+
+  private findTokenAtPosition(sourceFile: Node, position: number) {
+    const { SyntaxKind } = this.ast
+    const node = findNodeAtPosition(sourceFile, position)
+    if (!node || node.kind > SyntaxKind.LastToken || node.kind === SyntaxKind.EndOfFile) return undefined
+    return node.getStart() <= position ? node : undefined
   }
 }
 
