@@ -782,7 +782,7 @@ test("native compiler reuses snapshots across edits, types, and configuration ch
     assert.match(first.outputFiles["/workspace/src/index.js"], /42/)
     assert(first.typeQueries[source].some(query => query.label === "42"))
 
-    input.files[source] = "const answer = 42;\n\n//    ^?\n        const indented = 1;\n//    ^?\n"
+    input.files[source] = "const answer = 42\n\n//    ^?\n        const indented = 1\n//    ^?\n"
     assert.deepEqual(compiler.compile(input).typeQueries[source], [])
 
     input.files[source] = 'const answer: number = "wrong";\n//    ^?\n'

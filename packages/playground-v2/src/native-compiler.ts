@@ -158,8 +158,7 @@ export class NativeCompiler {
         const position = document.positionAt(match.index + match[0].lastIndexOf("?"))
         if (position.line === 0) continue
         const offset = document.offsetAt({ line: position.line - 1, character: position.character })
-        const node =
-          this.findTokenAtPosition(sourceFile, offset) ?? this.findTokenAtPosition(sourceFile, Math.max(0, offset - 1))
+        const node = this.findTokenAtPosition(sourceFile, offset)
         if (!node) continue
         const checker = program.getProject().checker
         const typeText = checker.typeToString(checker.getTypeAtLocation(node), node).replace(/\r?\n\s*/g, " ")
