@@ -2170,9 +2170,7 @@ async function collectStradaTypeQueries(backend: StradaBackend, model: monaco.ed
       lineNumber: queryPosition.lineNumber - 1,
       column: queryPosition.column,
     })
-    const info =
-      (await backend.quickInfo(model.uri.path, inspectedPosition)) ??
-      (await backend.quickInfo(model.uri.path, Math.max(0, inspectedPosition - 1)))
+    const info = await backend.quickInfo(model.uri.path, inspectedPosition)
     if (!info?.displayParts) continue
     const text = info.displayParts
       .map((part: { text: string }) => part.text)
