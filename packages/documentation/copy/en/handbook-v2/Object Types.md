@@ -942,9 +942,12 @@ function doSomething(pair: [string, number]) {
 ```
 
 We can also [destructure tuples](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment#Array_destructuring) using JavaScript's array destructuring.
+The labels `text` and `hash` in the example below describe each position in editor hints.
+The tuple still accepts the same values as `[string, number]`.
+Since TypeScript 5.2, we can also label just some elements, as in `[string, hash: number]`.
 
 ```ts twoslash
-function doSomething(stringHash: [string, number]) {
+function doSomething(stringHash: [text: string, hash: number]) {
   const [inputString, hash] = stringHash;
 
   console.log(inputString);
