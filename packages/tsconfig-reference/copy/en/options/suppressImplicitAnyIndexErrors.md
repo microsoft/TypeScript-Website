@@ -3,6 +3,8 @@ display: "Suppress Implicit Any Index Errors"
 oneline: "Suppress [`noImplicitAny`](#noImplicitAny) errors when indexing objects that lack index signatures."
 ---
 
+This option has been removed. Setting it produces a compiler error, so remove it from your configuration.
+
 Turning `suppressImplicitAnyIndexErrors` on suppresses reporting the error about implicit anys when indexing into objects, as shown in the following example:
 
 ```ts twoslash
