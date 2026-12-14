@@ -115,6 +115,15 @@ const handbookPages = [
     ]
   },
   {
+    title: "Content mappers",
+    summary: "How TypeScript supports specialized file types by mapping them to TypeScript code.",
+    chronological: true,
+    items: [
+      { title: "Introduction", file: "content-mappers/Introduction.md" },
+      { title: "Implementation", file: "content-mappers/Implementation.md" },
+    ],
+  },
+  {
     title: "Tutorials",
     summary: "Using TypeScript in several environments.",
     items: [

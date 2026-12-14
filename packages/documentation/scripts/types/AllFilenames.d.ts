@@ -1,5 +1,7 @@
 export type AllDocsPages =
   | "Nightly Builds.md"
+  | "content-mappers/Implementation.md"
+  | "content-mappers/Introduction.md"
   | "declaration-files/By Example.md"
   | "declaration-files/Consumption.md"
   | "declaration-files/Deep Dive.md"
