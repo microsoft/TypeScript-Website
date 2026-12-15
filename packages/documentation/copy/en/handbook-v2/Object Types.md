@@ -918,6 +918,23 @@ Here, `StringNumberPair` is a tuple type of `string` and `number`.
 Like `ReadonlyArray`, it has no representation at runtime, but is significant to TypeScript.
 To the type system, `StringNumberPair` describes arrays whose `0` index contains a `string` and whose `1` index contains a `number`.
 
+Tuple elements can also have labels to describe what each element represents. These labels make tuple types easier to understand.
+
+For example:
+
+```ts
+type Range = [start: number, end: number];
+```
+
+Here, `start` and `end` are labels for the tuple elements. They do not affect the types of the elements or how the tuple works.
+
+Labels are optional. Since TypeScript 5.2, labeled and unlabeled elements can also be mixed:
+
+```ts
+type Example = [number, name: string];
+```
+
+
 ```ts twoslash
 function doSomething(pair: [string, number]) {
   const a = pair[0];
