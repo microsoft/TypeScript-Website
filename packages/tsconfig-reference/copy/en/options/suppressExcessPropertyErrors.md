@@ -3,6 +3,8 @@ display: "Suppress Excess Property Errors"
 oneline: "Disable reporting of excess property errors during the creation of object literals."
 ---
 
+This option has been removed. Setting it produces a compiler error, so remove it from your configuration.
+
 This disables reporting of excess property errors, such as the one shown in the following example:
 
 ```ts twoslash

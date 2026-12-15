@@ -3,6 +3,8 @@ display: "No Strict Generic Checks"
 oneline: "Disable strict checking of generic signatures in function types."
 ---
 
+This option has been removed. Setting it produces a compiler error, so remove it from your configuration.
+
 TypeScript will unify type parameters when comparing two generic functions.
 
 ```ts twoslash
