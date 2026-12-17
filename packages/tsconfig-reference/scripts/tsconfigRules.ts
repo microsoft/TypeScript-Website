@@ -273,6 +273,10 @@ export const allowedValues: Record<string, string[] | undefined> = {
 };
 
 export const releaseToConfigsMap: { [key: string]: AnOption[] } = {
+  "7.1": ["contentMappers", "disableDynamicImportExtensionRewriting"],
+  "6.0": ["deduplicatePackages"],
+  "5.9": ["stableTypeOrdering"],
+  "5.8": ["erasableSyntaxOnly", "libReplacement"],
   "5.7": ["rewriteRelativeImportExtensions"],
   "5.6": ["strictBuiltinIteratorReturn", "noUncheckedSideEffectImports", "noCheck"],
   "5.5": ["isolatedDeclarations"],
