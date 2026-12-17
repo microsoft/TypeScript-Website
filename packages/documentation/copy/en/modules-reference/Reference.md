@@ -420,6 +420,8 @@ module.exports = {
 
 ### `system`
 
+> Note: `system` was deprecated in TypeScript 6.0 and removed in TypeScript 7.0. This section only applies to TypeScript 6.0 and below.
+
 #### Summary
 
 - Designed for use with the [SystemJS module loader](https://github.com/systemjs/systemjs).
@@ -462,6 +464,8 @@ System.register(["mod"], function (exports_1, context_1) {
 
 ### `amd`
 
+> Note: `amd` was deprecated in TypeScript 6.0 and removed in TypeScript 7.0. This section only applies to TypeScript 6.0 and below.
+
 #### Summary
 
 - Designed for AMD loaders like RequireJS.
@@ -497,6 +501,8 @@ define(["require", "exports", "mod", "mod"], function (require, exports, mod_1, 
 ```
 
 ### `umd`
+
+> Note: `umd` was deprecated in TypeScript 6.0 and removed in TypeScript 7.0. This section only applies to TypeScript 6.0 and below.
 
 #### Summary
 
@@ -747,6 +753,8 @@ Multiple file paths can be provided for a path mapping. If resolution fails for 
 
 #### `baseUrl`
 
+> Note: `baseUrl` was deprecated in TypeScript 6.0 and removed in TypeScript 7.0. This section only applies to TypeScript 6.0 and below.
+>
 > `baseUrl` was designed for use with AMD module loaders. If you aren’t using an AMD module loader, you probably shouldn’t use `baseUrl`. Since TypeScript 4.1, `baseUrl` is no longer required to use [`paths`](#paths) and should not be used just to set the directory `paths` values are resolved from.
 
 The `baseUrl` compiler option can be combined with any `moduleResolution` mode and specifies a directory that bare specifiers (module specifiers that don’t begin with `./`, `../`, or `/`) are resolved from. `baseUrl` has a higher precedence than [`node_modules` package lookups](#node_modules-package-lookups) in `moduleResolution` modes that support them.
@@ -1184,6 +1192,8 @@ import pkg2 = require("pkg"); // Resolved with "require" condition
 
 ### `node10` (formerly known as `node`)
 
+> Note: `node10` (`node`) was deprecated in TypeScript 6.0 and removed in TypeScript 7.0. This section only applies to TypeScript 6.0 and below.
+
 `--moduleResolution node` was renamed to `node10` (keeping `node` as an alias for backward compatibility) in TypeScript 5.0. It reflects the CommonJS module resolution algorithm as it existed in Node.js versions earlier than v12. It should no longer be used.
 
 #### Supported features
@@ -1200,5 +1210,7 @@ import pkg2 = require("pkg"); // Resolved with "require" condition
 - [Directory modules](#directory-modules-index-file-resolution) ✅
 
 ### `classic`
+
+> Note: `classic` was deprecated in TypeScript 6.0 and removed in TypeScript 7.0.
 
 Do not use `classic`.

@@ -292,25 +292,25 @@ You'll notice that `hello.js` never gets updated.
 ## Explicit Types
 
 Up until now, we haven't told TypeScript what `person` or `date` are.
-Let's edit the code to tell TypeScript that `person` is a `string`, and that `date` should be a `Date` object.
+Let's edit the code to tell TypeScript that `person` is a `string`, and that `date` should be a `Date` object (defaulting to `new Date()` if omitted).
 We'll also use the `toDateString()` method on `date`.
 
 ```ts twoslash
-function greet(person: string, date: Date) {
-  console.log(`Hello ${person}, today is ${date.toDateString()}!`);
+function greet(person: string, date?: Date) {
+  console.log(`Hello ${person}, today is ${(date ?? new Date()).toDateString()}!`);
 }
 ```
 
 What we did was add _type annotations_ on `person` and `date` to describe what types of values `greet` can be called with.
-You can read that signature as "`greet` takes a `person` of type `string`, and a `date` of type `Date`".
+You can read that signature as "`greet` takes a `person` of type `string`, and an optional `date` of type `Date`".
 
 With this, TypeScript can tell us about other cases where `greet` might have been called incorrectly.
 For example...
 
 ```ts twoslash
 // @errors: 2345
-function greet(person: string, date: Date) {
-  console.log(`Hello ${person}, today is ${date.toDateString()}!`);
+function greet(person: string, date?: Date) {
+  console.log(`Hello ${person}, today is ${(date ?? new Date()).toDateString()}!`);
 }
 
 greet("Maddison", Date());
@@ -325,8 +325,8 @@ On the other hand, constructing a `Date` with `new Date()` actually gives us wha
 Anyway, we can quickly fix up the error:
 
 ```ts twoslash {4}
-function greet(person: string, date: Date) {
-  console.log(`Hello ${person}, today is ${date.toDateString()}!`);
+function greet(person: string, date?: Date) {
+  console.log(`Hello ${person}, today is ${(date ?? new Date()).toDateString()}!`);
 }
 
 greet("Maddison", new Date());
@@ -347,13 +347,13 @@ That's a feature, and it's best not to add annotations when the type system woul
 
 ## Erased Types
 
-Let's take a look at what happens when we compile the above function `greet` with `tsc` to output JavaScript:
+Let's take a look at what happens when we compile the above function `greet` with `tsc --target es2015` to output JavaScript:
 
 ```ts twoslash
 // @showEmit
-// @target: es5
-function greet(person: string, date: Date) {
-  console.log(`Hello ${person}, today is ${date.toDateString()}!`);
+// @target: es2015
+function greet(person: string, date?: Date) {
+  console.log(`Hello ${person}, today is ${(date ?? new Date()).toDateString()}!`);
 }
 
 greet("Maddison", new Date());
@@ -362,7 +362,7 @@ greet("Maddison", new Date());
 Notice two things here:
 
 1. Our `person` and `date` parameters no longer have type annotations.
-2. Our "template string" - that string that used backticks (the `` ` `` character) - was converted to plain strings with concatenations.
+2. Our `date ?? new Date()` expression was converted to a longer conditional check (`date !== null && date !== void 0 ? date : new Date()`).
 
 More on that second point later, but let's now focus on that first point.
 Type annotations aren't part of JavaScript (or ECMAScript to be pedantic), so there really aren't any browsers or other runtimes that can just run TypeScript unmodified.
@@ -373,55 +373,49 @@ Most TypeScript-specific code gets erased away, and likewise, here our type anno
 
 ## Downleveling
 
-One other difference from the above was that our template string was rewritten from
+One other difference from the above was that our nullish coalescing expression was rewritten from
 
 ```js
-`Hello ${person}, today is ${date.toDateString()}!`;
+(date ?? new Date()).toDateString();
 ```
 
 to
 
 ```js
-"Hello ".concat(person, ", today is ").concat(date.toDateString(), "!");
+(date !== null && date !== void 0 ? date : new Date()).toDateString();
 ```
 
 Why did this happen?
 
-Template strings are a feature from a version of ECMAScript called ECMAScript 2015 (a.k.a. ECMAScript 6, ES2015, ES6, etc. - _don't ask_).
-TypeScript has the ability to rewrite code from newer versions of ECMAScript to older ones such as ECMAScript 3 or ECMAScript 5 (a.k.a. ES5).
+Nullish coalescing (`??`) is a feature from ECMAScript 2020.
+TypeScript has the ability to rewrite code from newer versions of ECMAScript to older ones such as ECMAScript 2015 (a.k.a. ES6).
 This process of moving from a newer or "higher" version of ECMAScript down to an older or "lower" one is sometimes called _downleveling_.
 
-By default TypeScript targets ES5, an extremely old version of ECMAScript.
-We could have chosen something a little bit more recent by using the [`target`](/tsconfig#target) option.
 Running with `--target es2015` changes TypeScript to target ECMAScript 2015, meaning code should be able to run wherever ECMAScript 2015 is supported.
-So running `tsc --target es2015 hello.ts` gives us the following output:
+By default, TypeScript targets the latest stable ECMAScript version, keeping modern JavaScript syntax intact.
+So running `tsc hello.ts` (or `tsc --target es2020 hello.ts`) gives us the following output:
 
 ```js
 function greet(person, date) {
-  console.log(`Hello ${person}, today is ${date.toDateString()}!`);
+  console.log(`Hello ${person}, today is ${(date ?? new Date()).toDateString()}!`);
 }
 greet("Maddison", new Date());
 ```
 
-> While the default target is ES5, the great majority of current browsers support ES2015.
-> Most developers can therefore safely specify ES2015 or above as a target, unless compatibility with certain ancient browsers is important.
-
 ## Strictness
 
 Different users come to TypeScript looking for different things in a type-checker.
-Some people are looking for a more loose opt-in experience which can help validate only some parts of their program, and still have decent tooling.
-This is the default experience with TypeScript, where types are optional, inference takes the most lenient types, and there's no checking for potentially `null`/`undefined` values.
-Much like how `tsc` emits in the face of errors, these defaults are put in place to stay out of your way.
-If you're migrating existing JavaScript, that might be a desirable first step.
+Some people are looking for a more loose experience which can help validate only some parts of their program, and still have decent tooling, where types are optional, inference takes lenient types, and there's no checking for potentially `null`/`undefined` values.
+If you're migrating existing JavaScript, turning strict checks off can be a desirable first step.
 
-In contrast, a lot of users prefer to have TypeScript validate as much as it can straight away, and that's why the language provides strictness settings as well.
+In contrast, most users prefer to have TypeScript validate as much as it can straight away, and that's why TypeScript enables strictness settings by default.
 These strictness settings turn static type-checking from a switch (either your code is checked or not) into something closer to a dial.
 The further you turn this dial up, the more TypeScript will check for you.
 This can require a little extra work, but generally speaking it pays for itself in the long run, and enables more thorough checks and more accurate tooling.
-When possible, a new codebase should always turn these strictness checks on.
+When possible, a new codebase should always keep these strictness checks on.
 
 TypeScript has several type-checking strictness flags that can be turned on or off, and all of our examples will be written with all of them enabled unless otherwise stated.
-The [`strict`](/tsconfig#strict) flag in the CLI, or `"strict": true` in a [`tsconfig.json`](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html) toggles them all on simultaneously, but we can opt out of them individually.
+The [`strict`](/tsconfig#strict) flag in the CLI, or `"strict": true` in a [`tsconfig.json`](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html) (on by default) toggles them all on simultaneously, and we can opt out of them individually or set `"strict": false`.
 The two biggest ones you should know about are [`noImplicitAny`](/tsconfig#noImplicitAny) and [`strictNullChecks`](/tsconfig#strictNullChecks).
 
 ## `noImplicitAny`
@@ -435,6 +429,6 @@ Turning on the [`noImplicitAny`](/tsconfig#noImplicitAny) flag will issue an err
 
 ## `strictNullChecks`
 
-By default, values like `null` and `undefined` are assignable to any other type.
+When [`strictNullChecks`](/tsconfig#strictNullChecks) is disabled, values like `null` and `undefined` are assignable to any other type.
 This can make writing some code easier, but forgetting to handle `null` and `undefined` is the cause of countless bugs in the world - some consider it a [billion dollar mistake](https://www.youtube.com/watch?v=ybrQvs4x0Ps)!
-The [`strictNullChecks`](/tsconfig#strictNullChecks) flag makes handling `null` and `undefined` more explicit, and _spares_ us from worrying about whether we _forgot_ to handle `null` and `undefined`.
+With [`strictNullChecks`](/tsconfig#strictNullChecks) enabled (included in [`strict`](/tsconfig#strict), which is on by default), handling `null` and `undefined` is more explicit, and _spares_ us from worrying about whether we _forgot_ to handle `null` and `undefined`.

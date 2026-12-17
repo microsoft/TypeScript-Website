@@ -26,7 +26,6 @@ In addition to adopting the following settings, it’s also recommended _not_ to
     // Required
     "module": "esnext",
     "moduleResolution": "bundler",
-    "esModuleInterop": true,
 
     // Consult your bundler’s documentation
     "customConditions": ["module"],
@@ -57,7 +56,6 @@ Remember to set `"type": "module"` or use `.mts` files if you intend to emit ES 
 
     // Implied by `"module": "nodenext"`:
     // "moduleResolution": "nodenext",
-    // "esModuleInterop": true,
     // "target": "esnext",
 
     // Recommended
