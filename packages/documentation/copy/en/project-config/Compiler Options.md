@@ -28,8 +28,8 @@ tsc --project tsconfig.production.json
 # Emit d.ts files for a js file with showing compiler options which are booleans
 tsc index.js --declaration --emitDeclarationOnly
 
-# Emit a single .js file from two files via compiler options which take string arguments
-tsc app.ts util.ts --target esnext --outfile index.js
+# Emit files to a specific output directory via compiler options which take string arguments
+tsc app.ts util.ts --target esnext --outDir dist
 ```
 
 ## Compiler Options

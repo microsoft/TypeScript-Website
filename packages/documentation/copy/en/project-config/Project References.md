@@ -72,7 +72,6 @@ The `path` property of each reference can point to a directory containing a `tsc
 When you reference a project, new things happen:
 
 - Importing modules from a referenced project will instead load its _output_ declaration file (`.d.ts`)
-- If the referenced project produces an [`outFile`](/tsconfig#outFile), the output file `.d.ts` file's declarations will be visible in this project
 - Build mode (see below) will automatically build the referenced project if needed
 
 By separating into multiple projects, you can greatly improve the speed of typechecking and compiling, reduce memory usage when using an editor, and improve enforcement of the logical groupings of your program.
@@ -170,9 +169,7 @@ This way you can change a setting in one file rather than having to edit multipl
 
 Another good practice is to have a "solution" `tsconfig.json` file that simply has [`references`](/tsconfig#references) to all of your leaf-node projects and sets [`files`](/tsconfig#files) to an empty array (otherwise the solution file will cause double compilation of files). Note that starting with 3.0, it is no longer an error to have an empty [`files`](/tsconfig#files) array if you have at least one `reference` in a `tsconfig.json` file.
 
-This presents a simple entry point; e.g. in the TypeScript repo we simply run `tsc -b src` to build all endpoints because we list all the subprojects in `src/tsconfig.json`
-
-You can see these patterns in the TypeScript repo - see `src/tsconfig-base.json`, `src/tsconfig.json`, and `src/tsc/tsconfig.json` as key examples.
+This presents a simple entry point: running `tsc -b` at the root builds all referenced subprojects in dependency order.
 
 ### Structuring for relative modules
 
@@ -182,8 +179,9 @@ You will need to either set the [`outDir`](/tsconfig#outDir) to an explicit subf
 
 ### Structuring for outFiles
 
+> Applies to TypeScript 6.0 and below.
+
 Layout for compilations using [`outFile`](/tsconfig#outFile) is more flexible because relative paths don't matter as much.
-The TypeScript repo itself is a good reference here - we have some "library" projects and some "endpoint" projects; "endpoint" projects are kept as small as possible and pull in only the libraries they need.
 
 <!--
 ### Structuring for monorepos

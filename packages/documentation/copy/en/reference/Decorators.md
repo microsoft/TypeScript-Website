@@ -22,7 +22,7 @@ To enable experimental support for decorators, you must enable the [`experimenta
 **Command Line**:
 
 ```shell
-tsc --target ES5 --experimentalDecorators
+tsc --target ES2022 --experimentalDecorators
 ```
 
 **tsconfig.json**:
@@ -30,7 +30,7 @@ tsc --target ES5 --experimentalDecorators
 ```json tsconfig
 {
   "compilerOptions": {
-    "target": "ES5",
+    "target": "ES2022",
     "experimentalDecorators": true
   }
 }

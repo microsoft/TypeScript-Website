@@ -48,7 +48,7 @@ Let's create a bare-bones one for our project:
   "compilerOptions": {
     "outDir": "./built",
     "allowJs": true,
-    "target": "es5"
+    "target": "es2022"
   },
   "include": ["./src/**/*"]
 }
@@ -59,7 +59,7 @@ Here we're specifying a few things to TypeScript:
 1. Read in any files it understands in the `src` directory (with [`include`](/tsconfig#include)).
 2. Accept JavaScript files as inputs (with [`allowJs`](/tsconfig#allowJs)).
 3. Emit all of the output files in `built` (with [`outDir`](/tsconfig#outDir)).
-4. Translate newer JavaScript constructs down to an older version like ECMAScript 5 (using [`target`](/tsconfig#target)).
+4. Translate newer JavaScript constructs down to your target ECMAScript version (using [`target`](/tsconfig#target)).
 
 At this point, if you try running `tsc` at the root of your project, you should see output files in the `built` directory.
 The layout of files in `built` should look identical to the layout of `src`.
@@ -181,8 +181,7 @@ declare function define(...args: any[]): any;
 
 it's better to get rid of those calls and use TypeScript syntax for imports.
 
-First, you'll need to enable some module system by setting TypeScript's [`module`](/tsconfig#module) option.
-Valid options are `commonjs`, `amd`, `system`, and `umd`.
+First, you'll need to choose a module system by setting TypeScript's [`module`](/tsconfig#module) option (such as `nodenext`, `esnext`, `preserve`, or `commonjs`).
 
 If you had the following Node/CommonJS code:
 
@@ -216,10 +215,10 @@ Luckily this is pretty easy.
 If TypeScript complains about a package like `lodash`, you can just write
 
 ```shell
-npm install -S @types/lodash
+npm install --save-dev @types/lodash
 ```
 
-If you're using a module option other than `commonjs`, you'll need to set your [`moduleResolution`](/tsconfig#moduleResolution) option to `node`.
+Make sure your [`moduleResolution`](/tsconfig#moduleResolution) option matches your environment (such as `bundler` or `nodenext`).
 
 After that, you'll be able to import lodash with no issues, and get accurate completions.
 
@@ -382,9 +381,9 @@ You can tell TypeScript to flag these locations down and give an error with the 
 
 #### Strict `null` & `undefined` Checks
 
-By default, TypeScript assumes that `null` and `undefined` are in the domain of every type.
+When [`strictNullChecks`](/tsconfig#strictNullChecks) is disabled, TypeScript assumes that `null` and `undefined` are in the domain of every type.
 That means anything declared with the type `number` could be `null` or `undefined`.
-Since `null` and `undefined` are such a frequent source of bugs in JavaScript and TypeScript, TypeScript has the [`strictNullChecks`](/tsconfig#strictNullChecks) option to spare you the stress of worrying about these issues.
+Since `null` and `undefined` are such a frequent source of bugs in JavaScript and TypeScript, TypeScript enables [`strictNullChecks`](/tsconfig#strictNullChecks) by default (via [`strict`](/tsconfig#strict)) to spare you the stress of worrying about these issues.
 
 When [`strictNullChecks`](/tsconfig#strictNullChecks) is enabled, `null` and `undefined` get their own types called `null` and `undefined` respectively.
 Whenever anything is _possibly_ `null`, you can use a union type with the original type.
