@@ -6,6 +6,8 @@ oneline: How to configure the watch mode of TypeScript
 translatable: true
 ---
 
+> Note: `watchOptions` and the `TSC_WATCHFILE` / `TSC_WATCHDIRECTORY` environment variables only apply to TypeScript 6.0 and below. Watch configuration options were removed in TypeScript 7.0.
+
 As of TypeScript 3.8 and onward, the Typescript compiler exposes configuration which controls how it watches files and directories. Prior to this version, configuration required the use of environment variables which are still available.
 
 ## Background

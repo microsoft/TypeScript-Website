@@ -57,14 +57,11 @@ Example `tsconfig.json` files:
 
 - Using the [`include`](/tsconfig#include) and [`exclude`](/tsconfig#exclude) properties
 
-  ```json  tsconfig
+  ```json tsconfig
   {
     "compilerOptions": {
-      "module": "system",
-      "noImplicitAny": true,
-      "removeComments": true,
-      "preserveConstEnums": true,
-      "outFile": "../../built/local/tsc.js",
+      "module": "nodenext",
+      "outDir": "./dist",
       "sourceMap": true
     },
     "include": ["src/**/*"],
@@ -77,11 +74,11 @@ Example `tsconfig.json` files:
 Depending on the JavaScript runtime environment which you intend to run your code in, there may be a base configuration which you can use at [github.com/tsconfig/bases](https://github.com/tsconfig/bases/).
 These are `tsconfig.json` files which your project extends from which simplifies your `tsconfig.json` by handling the runtime support.
 
-For example, if you were writing a project which uses Node.js version 12 and above, then you could use the npm module [`@tsconfig/node12`](https://www.npmjs.com/package/@tsconfig/node12):
+For example, if you were writing a project which uses Node.js version 24 and above, then you could use the npm module [`@tsconfig/node24`](https://www.npmjs.com/package/@tsconfig/node24):
 
 ```json tsconfig
 {
-  "extends": "@tsconfig/node12/tsconfig.json",
+  "extends": "@tsconfig/node24/tsconfig.json",
 
   "compilerOptions": {
     "preserveConstEnums": true
@@ -104,4 +101,4 @@ To learn more about the hundreds of configuration options in the [TSConfig Refer
 
 ## Schema
 
-The `tsconfig.json` Schema can be found at [the JSON Schema Store](https://json.schemastore.org/tsconfig).
+TypeScript 7.1 and later ship the `tsconfig.json` JSON Schema directly in the `typescript` package at `schemas/tsconfig.schema.json`. The schema is also available at [the JSON Schema Store](https://json.schemastore.org/tsconfig).
