@@ -3,6 +3,8 @@ display: "Suppress Excess Property Errors"
 oneline: "Disable reporting of excess property errors during the creation of object literals."
 ---
 
+> Note: This option has been removed from TypeScript and only applies to TypeScript 5.x and below.
+
 This disables reporting of excess property errors, such as the one shown in the following example:
 
 ```ts twoslash

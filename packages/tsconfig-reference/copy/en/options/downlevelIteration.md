@@ -3,6 +3,8 @@ display: "Downlevel Iteration"
 oneline: "Emit more compliant, but verbose and less performant JavaScript for iteration."
 ---
 
+> Note: `downlevelIteration` was deprecated in TypeScript 6.0 and removed in TypeScript 7.0 along with ES5 downleveling.
+
 Downleveling is TypeScript's term for transpiling to an older version of JavaScript.
 This flag is to enable support for a more accurate implementation of how modern JavaScript iterates through new concepts in older JavaScript runtimes.
 

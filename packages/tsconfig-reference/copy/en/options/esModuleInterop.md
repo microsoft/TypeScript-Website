@@ -3,7 +3,9 @@ display: "ES Module Interop"
 oneline: "Emit additional JavaScript to ease support for importing CommonJS modules. This enables [`allowSyntheticDefaultImports`](#allowSyntheticDefaultImports) for type compatibility."
 ---
 
-By default (with `esModuleInterop` false or not set) TypeScript treats CommonJS/AMD/UMD modules similar to ES6 modules. In doing this, there are two parts in particular which turned out to be flawed assumptions:
+> Note: `esModuleInterop` is deprecated as of TypeScript 7.0 and is always enabled.
+
+In TypeScript 6.0 and below, when `esModuleInterop` was false or not set, TypeScript treated CommonJS/AMD/UMD modules similar to ES6 modules. In doing this, there are two parts in particular which turned out to be flawed assumptions:
 
 - a namespace import like `import * as moment from "moment"` acts the same as `const moment = require("moment")`
 

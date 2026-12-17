@@ -30,6 +30,9 @@ In TypeScript 4.5, lib files can be overridden by npm modules, find out more [in
 | `ES2021`     | Additional APIs available in ES2021 - `promise.any`, `string.replaceAll` etc.                                                                     |
 | `ES2022`     | Additional APIs available in ES2022 - `array.at`, `RegExp.hasIndices`, etc.                                                                       |
 | `ES2023`     | Additional APIs available in ES2023 - `array.with`, `array.findLast`, `array.findLastIndex`, `array.toSorted`, `array.toReversed`, etc.           |
+| `ES2024`     | Additional APIs available in ES2024 - `Object.groupBy`, `Map.groupBy`, `Promise.withResolvers`, `Atomics.waitAsync`, `ArrayBuffer.prototype.resize`, etc. |
+| `ES2025`     | Additional APIs available in ES2025 - `Iterator` helpers, `Set` methods (`union`, `intersection`, etc.), `RegExp.escape`, `Promise.try`, `Float16Array`, etc. |
+| `ES2026`     | Additional APIs available in ES2026 - `Error.isError`, `Math.sumPrecise`, `Array.fromAsync`, `Uint8Array` base64/hex methods, `JSON.rawJSON`, etc. |
 | `ESNext`     | Additional APIs available in ESNext - This changes as the JavaScript specification evolves                                                        |
 | `DOM`        | [DOM](https://developer.mozilla.org/docs/Glossary/DOM) definitions - `window`, `document`, etc.                                                   |
 | `WebWorker`  | APIs available in [WebWorker](https://developer.mozilla.org/docs/Web/API/Web_Workers_API/Using_web_workers) contexts                              |

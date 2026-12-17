@@ -3,6 +3,8 @@ display: "Suppress Implicit Any Index Errors"
 oneline: "Suppress [`noImplicitAny`](#noImplicitAny) errors when indexing objects that lack index signatures."
 ---
 
+> Note: This option has been removed from TypeScript and only applies to TypeScript 5.x and below.
+
 Turning `suppressImplicitAnyIndexErrors` on suppresses reporting the error about implicit anys when indexing into objects, as shown in the following example:
 
 ```ts twoslash
