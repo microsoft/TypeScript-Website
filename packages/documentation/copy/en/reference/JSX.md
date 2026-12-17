@@ -179,7 +179,7 @@ Because these two types of value-based elements are indistinguishable from each 
 #### Function Component
 
 As the name suggests, the component is defined as a JavaScript function where its first argument is a `props` object.
-TS enforces that its return type must be assignable to `JSX.Element`.
+By default, TS enforces that its return type must be assignable to `JSX.Element` (you can customize what counts as a valid JSX component type by defining [`JSX.ElementType`](#the-jsx-function-return-type)).
 
 ```tsx
 interface FooProp {

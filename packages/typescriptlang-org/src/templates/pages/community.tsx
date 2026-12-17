@@ -10,20 +10,6 @@ import meetups from "../../../../community-meta/generated/meetups.json"
 import "./css/community.scss"
 import { comCopy } from "../../copy/en/community"
 
-const conferences =
-  [
-    {
-      title: "TSConf:EU",
-      location: "Linz",
-      url: "https://tsconf.eu",
-      date: "March 31st, 2020",
-      country: "Austria",
-      logo: require("../../assets/community/conferences/tsconf-eu-2020-logo.png"),
-      headline: require("../../assets/community/conferences/tsconf-eu-2020-logo.png"),
-      bio: "TSConf:EU 2020 is the first conference for the TypeScript community. Join us for an unforgettable day in the heart of Europe!",
-    }
-  ]
-
 
 const Row = (props: { children: any, className?: string }) => <div className={[props.className, "row"].join(" ")}>{props.children}</div>
 const Col = (props: { children: any, className?: string }) => <div className={[props.className, "col1"].join(" ")}>{props.children}</div>
@@ -117,42 +103,6 @@ export const Comm: React.FC<Props> = props => {
 
       <div className="container community centered">
         <h2>{i("com_person")}</h2>
-
-        <div className="sub-nav" style={{ display: "none" }}>
-          <button >Conferences</button>
-          <button>Upcoming Events</button>
-          <button>Meetups</button>
-        </div>
-      </div>
-
-      <div className="raised main-content-block container community" style={{ display: "none" }}>
-        <Row>
-          <Col2>
-            <h3>{i("com_conferences")}</h3>
-            <div className="callouts">
-              <div className="row">
-                {conferences.map(conference => (
-                  <div key={conference.url} className="callout">
-                    <a href={conference.url} rel="noopener" target="blank" title={`Link to ${conference.title}`}>
-                      <img src={conference.logo} className="icon img-square" alt={`${i("com_conferences_alt_img")} ` + conference.title} />
-                    </a>
-                    <a href={conference.url}><h4 className="community-callout-headline">{conference.title}</h4></a>
-                    <div className="text">
-                      {conference.location} {conference.country}
-                      <br />
-                      <time>{conference.date}</time>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Col2>
-
-          <Col className="sidebar">
-            <h2>Conferences</h2>
-            <p className="banner-text">Hello</p>
-          </Col>
-        </Row>
       </div>
 
 

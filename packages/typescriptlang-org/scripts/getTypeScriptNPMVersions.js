@@ -125,7 +125,7 @@ const getTypeScriptNPMVersions = async () => {
 
   const next =
     semver.minor(stable) == 9
-      ? `${semver.major(stable) + 1}.${semver.minor(stable)}`
+      ? `${semver.major(stable) + 1}.0`
       : `${semver.major(stable)}.${semver.minor(stable) + 1}`
 
   return {

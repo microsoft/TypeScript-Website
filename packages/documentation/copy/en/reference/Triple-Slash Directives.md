@@ -88,6 +88,8 @@ Also note that when passing [`skipDefaultLibCheck`](/tsconfig#skipDefaultLibChec
 
 ## `/// <amd-module />`
 
+> Applies to TypeScript 6.0 and below.
+
 By default AMD modules are generated anonymous.
 This can lead to problems when other tools are used to process the resulting modules, such as bundlers (e.g. `r.js`).
 

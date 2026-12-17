@@ -11,17 +11,15 @@ The `.js` files will in turn contain a sourcemap comment to indicate where the f
 
 ```ts
 // helloWorld.ts
-export declare const helloWorld = "hi";
+export const helloWorld = "hi";
 ```
 
 Compiling with `sourceMap` set to `true` creates the following JavaScript file:
 
 ```js
 // helloWorld.js
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.helloWorld = "hi";
-//# sourceMappingURL=// helloWorld.js.map
+export const helloWorld = "hi";
+//# sourceMappingURL=helloWorld.js.map
 ```
 
 And this also generates this json map:
@@ -30,10 +28,10 @@ And this also generates this json map:
 // helloWorld.js.map
 {
   "version": 3,
-  "file": "ex.js",
+  "file": "helloWorld.js",
   "sourceRoot": "",
-  "sources": ["../ex.ts"],
+  "sources": ["helloWorld.ts"],
   "names": [],
-  "mappings": ";;AAAa,QAAA,UAAU,GAAG,IAAI,CAAA"
+  "mappings": "AAAA,MAAM,CAAC,MAAM,UAAU,GAAG,IAAI,CAAC"
 }
 ```

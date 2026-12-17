@@ -3,6 +3,8 @@ display: "Plugins"
 oneline: "Specify a list of language service plugins to include."
 ---
 
+> Note: JavaScript language service plugins only apply to TypeScript 6.0 and below. TypeScript 7.0's native language service does not load JavaScript `tsserver` plugins.
+
 List of language service plugins to run inside the editor.
 
 Language service plugins are a way to provide additional information to a user based on existing TypeScript files. They can enhance existing messages between TypeScript and an editor, or to provide their own error messages.

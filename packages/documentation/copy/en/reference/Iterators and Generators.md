@@ -73,6 +73,8 @@ for (let pet of pets) {
 
 #### Targeting ES5
 
+> Applies to TypeScript 6.0 and below.
+
 When targeting an ES5-compliant engine, iterators are only allowed on values of `Array` type.
 It is an error to use `for..of` loops on non-Array values, even if these non-Array values implement the `Symbol.iterator` property.
 
