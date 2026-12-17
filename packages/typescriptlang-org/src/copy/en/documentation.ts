@@ -1,7 +1,7 @@
 export const docCopy = {
   doc_layout_title: "The starting point for learning TypeScript",
   doc_layout_description:
-    "Find TypeScript starter projects: from Angular to React or Node.js and CLIs.",
+    "TypeScript documentation, handbook, references, and learning resources.",
   doc_bootstrap_title: "Bootstrapping tools for TypeScript projects",
   doc_bootstrap_description:
     "Toolchains for building CLIs, Web Apps, APIs, and Apps.",
