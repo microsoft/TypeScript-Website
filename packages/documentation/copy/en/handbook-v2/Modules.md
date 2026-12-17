@@ -334,7 +334,7 @@ There is a mis-match in features between CommonJS and ES Modules regarding the d
 
 Module resolution is the process of taking a string from the `import` or `require` statement, and determining what file that string refers to.
 
-TypeScript includes module resolution strategies for different environments: `nodenext` / `node16` (for Node.js ESM and CJS) and `bundler` (the default, for bundlers and runtimes that support package.json `exports`/`imports` without requiring extensions on relative imports).
+TypeScript includes module resolution strategies for different environments: `nodenext` (for Node.js ESM and CJS) and `bundler` (the default, for bundlers and runtimes that support package.json `exports`/`imports` without requiring extensions on relative imports).
 
 There are several TSConfig flags which influence the module strategy within TypeScript: [`moduleResolution`](/tsconfig#moduleResolution), [`paths`](/tsconfig#paths), [`rootDirs`](/tsconfig#rootDirs), [`customConditions`](/tsconfig#customConditions).
 
