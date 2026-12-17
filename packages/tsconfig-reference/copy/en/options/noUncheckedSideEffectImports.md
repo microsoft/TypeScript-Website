@@ -11,8 +11,8 @@ import "some-module";
 
 These imports are often called *side effect imports* because the only useful behavior they can provide is by executing some side effect (like registering a global variable, or adding a polyfill to a prototype).
 
-By default, TypeScript will not check these imports for validity. If the import resolves to a valid source file, TypeScript will load and check the file.
-If no source file is found, TypeScript will silently ignore the import.
+In TypeScript 5.9 and below, TypeScript did not check these imports for validity by default; if no source file was found, TypeScript silently ignored the import.
+As of TypeScript 6.0, `noUncheckedSideEffectImports` is enabled by default.
 
 This is surprising behavior, but it partially stems from modeling patterns in the JavaScript ecosystem.
 For example, this syntax has also been used with special loaders in bundlers to load CSS or other assets.

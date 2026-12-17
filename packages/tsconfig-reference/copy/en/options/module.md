@@ -30,7 +30,9 @@ import { valueOfPi } from "./constants";
 export const twoPi = valueOfPi * 2;
 ```
 
-#### `UMD`
+#### `UMD` (TypeScript 6.0 and below)
+
+> Note: `umd` was deprecated in TypeScript 6.0 and removed in TypeScript 7.0.
 
 ```ts twoslash
 // @showEmit
@@ -41,7 +43,9 @@ import { valueOfPi } from "./constants";
 export const twoPi = valueOfPi * 2;
 ```
 
-#### `AMD`
+#### `AMD` (TypeScript 6.0 and below)
+
+> Note: `amd` was deprecated in TypeScript 6.0 and removed in TypeScript 7.0.
 
 ```ts twoslash
 // @showEmit
@@ -52,7 +56,9 @@ import { valueOfPi } from "./constants";
 export const twoPi = valueOfPi * 2;
 ```
 
-#### `System`
+#### `System` (TypeScript 6.0 and below)
+
+> Note: `system` was deprecated in TypeScript 6.0 and removed in TypeScript 7.0.
 
 ```ts twoslash
 // @showEmit
@@ -114,7 +120,9 @@ While it’s rare to need to mix imports and require calls in the same file, thi
 
 > Why care about TypeScript’s `module` emit with a bundler or with Bun, where you’re likely also setting `noEmit`? TypeScript’s type checking and module resolution behavior are affected by the module format that it _would_ emit. Setting `module` gives TypeScript information about how your bundler or runtime will process imports and exports, which ensures that the types you see on imported values accurately reflect what will happen at runtime or after bundling.
 
-#### `None`
+#### `None` (TypeScript 6.0 and below)
+
+> Note: `none` was deprecated in TypeScript 6.0 and removed in TypeScript 7.0.
 
 ```ts twoslash
 // @showEmit

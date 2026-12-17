@@ -122,7 +122,6 @@ languages.forEach((lang) => {
 
   renderTable("CLI Commands", cliOpts.cli, { noDefaults: true });
   renderTable("Build Options", cliOpts.build, { noDefaults: true });
-  renderTable("Watch Options", cliOpts.watch, { noDefaults: true });
   renderTable("Compiler Flags", cliOpts.options);
 
   // Write the Markdown and JSON

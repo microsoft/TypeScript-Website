@@ -25,20 +25,18 @@ import { fileURLToPath } from "url";
 import * as assert from "assert";
 import matter from "gray-matter";
 import prettier from "prettier";
-import ts from "typescript-for-docs";
-import { CompilerOptionJSON } from "./generateJSON.js";
+import { CategoryInfo, CompilerOptionJSON } from "../types.js";
 
 import {
   typeAcquisitionCompilerOptNames,
   buildOptionCompilerOptNames,
-  watchOptionCompilerOptNames,
   rootOptNames,
   parseMarkdown,
   parseMarkdownToPlainText,
 } from "../tsconfigRules.js";
 
 const options: CompilerOptionJSON[] = JSON.parse(readFileSync(join("data", "tsconfigOpts.json"), "utf8"));
-const categories: Record<string, ts.DiagnosticMessage> = JSON.parse(readFileSync(join("data", "tsconfigCategories.json"), "utf8"));
+const categories: Record<string, CategoryInfo> = JSON.parse(readFileSync(join("data", "tsconfigCategories.json"), "utf8"));
 
 const orderedCategories = [
   "Project_Files_0",
@@ -54,9 +52,7 @@ const orderedCategories = [
   "Projects_6255",
   "Output_Formatting_6256",
   "Completeness_6257",
-  "Command_line_Options_6171",
   "Watch_and_Build_Modes_6250",
-  "Watch_Options_999",
 ];
 
 // Makes sure all categories are accounted for in ^
@@ -65,15 +61,14 @@ const expected = orderedCategories.map((c) => c.split("_").pop()).sort();
 assert.deepEqual(got, expected, `Expected to find everything in ${orderedCategories}`);
 
 // Extract out everything which doesn't live in compilerOptions
-const notCompilerOptions = ["Project_Files_0", "Watch_Options_999"];
+const notCompilerOptions = ["Project_Files_0"];
 const categoriesForCompilerOpts = orderedCategories.filter((c) => !notCompilerOptions.includes(c));
 
-const hiddenOptions = ["stableTypeOrdering"];
+const hiddenOptions = ["stableTypeOrdering", "deduplicatePackages"];
 
 const compilerOptions = options.filter(
   (o) =>
     !typeAcquisitionCompilerOptNames.includes(o.name) &&
-    !watchOptionCompilerOptNames.includes(o.name) &&
     !buildOptionCompilerOptNames.includes(o.name) &&
     !rootOptNames.includes(o.name) &&
     !hiddenOptions.includes(o.name)
@@ -87,7 +82,6 @@ const sections = [
     name: "compilerOptions",
     categories: categoriesForCompilerOpts,
   },
-  { name: "watchOptions", options: watchOptionCompilerOptNames, idPrefix: "watch" },
   { name: "typeAcquisition", options: typeAcquisitionCompilerOptNames, idPrefix: "type" },
 ];
 
@@ -154,8 +148,8 @@ languages.forEach((lang) => {
 
     sectionCategories.forEach((categoryID) => {
       // We need this to look up the category ID
-      const category = Object.values(categories as { [code: string]: ts.DiagnosticMessage }).find(
-        (c: any) => c.key === categoryID
+      const category = Object.values(categories).find(
+        (c) => c.key === categoryID
       );
       let categoryName = categoryID;
 

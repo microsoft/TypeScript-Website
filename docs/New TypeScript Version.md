@@ -37,26 +37,17 @@ oneline: "Step one in learning TypeScript: The basic types."
 
 Or the site will fail the build. Once that file is ready, add it to the sidebar via the file [`packages/documentation/scripts/generateDocsNavigationPerLanguage.js`](https://github.com/microsoft/TypeScript-website/blob/v2/packages/documentation/scripts/generateDocsNavigationPerLanguage.js).
 
-### JSON Schema Updates
-
-The source of truth for the JSON Schema is https://github.com/SchemaStore/schemastore/blob/master/src/schemas/json/tsconfig.json
-
-To download a copy of that into our repo to handle new PRs sent to it in-between TS releases, run: `node ./node_modules/.bin/ts-node packages/tsconfig-reference/scripts/schema/downloadSchemaBase.ts`
-
 ##### TSConfig Reference
 
-Updating the version of TypeScript will force you to update the TSConfig Reference and JSON Schema. It will fail incrementally with each missing compiler flag.
+Update `typescript-for-docs` in `packages/tsconfig-reference/package.json` to the new TypeScript version and run `pnpm run --filter=tsconfig-reference build`. It will fail incrementally with each missing compiler flag doc.
 
 For each new flag:
 
 - Add a markdown file for the new compiler flags. The build will crash and give you a command to run which will set that up.
 
-- Add the flag to the JSON [schema base file](https://github.com/microsoft/TypeScript-website/blob/v2/packages/tsconfig-reference/scripts/schema/result/schema.json). You can leave descriptions blank in there as it will be added by the site.
+- Update [tsconfigRules.ts](https://github.com/microsoft/TypeScript-website/blob/v2/packages/tsconfig-reference/scripts/tsconfigRules.ts) - with things like:
 
-- Update [tsconfigRules.ts](https://github.com/microsoft/TypeScript-website/blob/v2/packages/tsconfig-reference/scripts/tsconfigRules.ts#L16) - with things like:
-
-  - Default values
-  - Linking compiler versions
+  - Linking related options
   - Add a new section to `releaseToConfigsMap` for your version
 
 #### Playground
@@ -92,27 +83,3 @@ oneline: TypeScript 3.9 Release Notes
 ```
 
 You can add twoslash to the code samples if you want.
-
-##### Update Schema Store
-
-Using the GitHub CLI, from the root of the repo
-
-```
-# Clone a copy and move in new file
-gh repo clone https://github.com/SchemaStore/schemastore.git /tmp/schemastore
-cp packages/tsconfig-reference/scripts/schema/result/schema.json /tmp/schemastore/src/schemas/json/tsconfig.json
-
-# Go in and set up the changes
-cd /tmp/schemastore
-gh repo fork
-git add .
-git commit -m "Update tsconfig.json schema"
-
-# Validate it didn't break
-cd src
-npm ci
-npm run build
-
-# Shippit
-gh pr create --web
-```

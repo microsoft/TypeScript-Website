@@ -3,6 +3,8 @@ display: "Base URL"
 oneline: "Specify the base directory to resolve bare specifier module names."
 ---
 
+> Note: `baseUrl` was deprecated in TypeScript 6.0 and removed in TypeScript 7.0. Use [`paths`](#paths) with relative paths instead.
+
 Sets a base directory from which to resolve bare specifier module names. For example, in the directory structure:
 
 ```

@@ -2,38 +2,97 @@ import { CompilerOptionName } from "../data/_types";
 import remark from "remark";
 // @ts-ignore - no types available
 import remarkHTML from "remark-html";
-import ts from "typescript-for-docs";
+import {
+  CategoryInfo,
+  extractSchemaDefault,
+  extractSchemaEnum,
+  loadTSConfigSchema,
+  parseTscAllOutput,
+} from "./types.js";
 
-declare module "typescript-for-docs" {
-  const optionDeclarations: CommandLineOption[];
-  const optionsForWatch: CommandLineOption[];
-  const typeAcquisitionDeclarations: CommandLineOption[];
-  const defaultInitCompilerOptions: ts.CompilerOptions;
-}
+const schema = loadTSConfigSchema();
+const tscAllOptions = parseTscAllOutput();
 
-export interface CommandLineOption {
-  name: string;
-  type:
-  | "string"
-  | "number"
-  | "boolean"
-  | "object"
-  | "list"
-  | Map<string, number | string>;
-  defaultValueDescription?: string | number | boolean | ts.DiagnosticMessage;
-  category?: ts.DiagnosticMessage;
-  strictFlag?: true;
-  element: CommandLineOption;
-}
-
-/**
- * Changes to these rules should be reflected in the following files:
- * https://github.com/SchemaStore/schemastore/blob/master/src/schemas/json/tsconfig.json
- * https://github.com/SchemaStore/schemastore/blob/master/src/schemas/json/jsconfig.json
- */
+export const categoriesByName: Record<string, CategoryInfo> = {
+  "Project File Management": {
+    code: 0,
+    key: "Project_Files_0",
+    message: "Project File Management",
+  },
+  "Command-line Options": {
+    code: 6171,
+    key: "Command_line_Options_6171",
+    message: "Command-line Options",
+  },
+  Modules: {
+    code: 6244,
+    key: "Modules_6244",
+    message: "Modules",
+  },
+  Emit: {
+    code: 6246,
+    key: "Emit_6246",
+    message: "Emit",
+  },
+  "JavaScript Support": {
+    code: 6247,
+    key: "JavaScript_Support_6247",
+    message: "JavaScript Support",
+  },
+  "Type Checking": {
+    code: 6248,
+    key: "Type_Checking_6248",
+    message: "Type Checking",
+  },
+  "Editor Support": {
+    code: 6249,
+    key: "Editor_Support_6249",
+    message: "Editor Support",
+  },
+  "Watch and Build Modes": {
+    code: 6250,
+    key: "Watch_and_Build_Modes_6250",
+    message: "Watch and Build Modes",
+  },
+  "Compiler Diagnostics": {
+    code: 6251,
+    key: "Compiler_Diagnostics_6251",
+    message: "Compiler Diagnostics",
+  },
+  "Interop Constraints": {
+    code: 6252,
+    key: "Interop_Constraints_6252",
+    message: "Interop Constraints",
+  },
+  "Backwards Compatibility": {
+    code: 6253,
+    key: "Backwards_Compatibility_6253",
+    message: "Backwards Compatibility",
+  },
+  "Language and Environment": {
+    code: 6254,
+    key: "Language_and_Environment_6254",
+    message: "Language and Environment",
+  },
+  Projects: {
+    code: 6255,
+    key: "Projects_6255",
+    message: "Projects",
+  },
+  "Output Formatting": {
+    code: 6256,
+    key: "Output_Formatting_6256",
+    message: "Output Formatting",
+  },
+  Completeness: {
+    code: 6257,
+    key: "Completeness_6257",
+    message: "Completeness",
+  },
+};
 
 /** Options which should never show on the references, basically anything that's for the CLI not the TSConfig */
-export const denyList: CompilerOptionName[] = [
+export const denyList: string[] = [
   "help",
   "init",
   "all",
@@ -46,66 +105,59 @@ export const denyList: CompilerOptionName[] = [
   "dry",
 ];
 
-/** Things we should document, but really want to help move people away from */
-export const deprecated: CompilerOptionName[] = [
-  "out",
-  "charset",
-  "keyofStringsOnly",
-  "diagnostics",
-];
+/** Options marked deprecated or removed in the published TSConfig schema */
+export const deprecated: string[] = Object.entries(
+  schema.definitions.compilerOptions.properties
+)
+  .filter(([, prop]) => prop.deprecated)
+  .map(([name]) => name);
 
 /** Things which people really shouldn't use, but need to document  */
-export const internal: CompilerOptionName[] = ["preserveWatchOutput", "stripInternal"];
+export const internal: string[] = ["preserveWatchOutput", "stripInternal"];
 
-// @ts-ignore
-// prettier-ignore
-export const typeAcquisitionCompilerOptNames: string[] = ts.typeAcquisitionDeclarations.map((c) => c.name);
+export const typeAcquisitionCompilerOptNames: string[] = Object.keys(
+  schema.definitions.typeAcquisition.properties
+);
 
-// @ts-ignore
-export const watchOptionCompilerOptNames: string[] = ts.optionsForWatch.map((c) => c.name);
+export const buildOptionCompilerOptNames: string[] = tscAllOptions
+  .filter((o) => o.isBuildOption)
+  .map((o) => o.name);
 
-// @ts-ignore
-const common = ts.commonOptionsWithBuild;
-// @ts-ignore
-export const buildOptionCompilerOptNames: string[] = ts.buildOpts
-  .filter((c: any) => !common.includes(c))
-  .map((c: any) => c.name);
+export const rootOptNames = [
+  "files",
+  "extends",
+  "include",
+  "exclude",
+  "references",
+  "contentMappers",
+];
 
-export const rootOptNames = ["files", "extends", "include", "exclude", "references"];
-
-/** You should use this! They are off by default */
+/** You should use this! */
 export const recommended = [
-  // Options enabled by --init
-  ...Object.entries(ts.defaultInitCompilerOptions)
-    .filter(([, value]) => value === true)
-    .map(([name]) => name),
-  // Options enabled by --strict
-  ...ts.optionDeclarations
-    .filter((option) => option.strictFlag)
-    .map((option) => option.name),
-  // Not included in --init yet:
-  // https://github.com/microsoft/TypeScript/issues/44524#:~:text=--init%20should%20include%20it%20once%20the%20ecosystem%20catches%20up.
+  "strict",
+  "alwaysStrict",
+  "strictNullChecks",
+  "strictBindCallApply",
+  "strictBuiltinIteratorReturn",
+  "strictFunctionTypes",
+  "strictPropertyInitialization",
+  "noImplicitAny",
+  "noImplicitThis",
+  "useUnknownInCatchVariables",
+  "esModuleInterop",
+  "skipLibCheck",
+  "forceConsistentCasingInFileNames",
   "exactOptionalPropertyTypes",
 ];
 
-type RootProperties = "files" | "extends" | "include" | "exclude" | "references";
-type WatchProperties =
-  | "force"
-  | "watchFile"
-  | "watchDirectory"
-  | "fallbackPolling"
-  | "synchronousWatchDirectory"
-  | "excludeFiles"
-  | "excludeDirectories";
-type BuildProperties =
-  | "dry"
-  | "force"
-  | "verbose"
-  | "incremental"
-  | "assumeChangesOnlyAffectDirectDependencies"
-  | "traceResolution";
-
-type AnOption = WatchProperties | RootProperties | CompilerOptionName;
+type RootProperties =
+  | "files"
+  | "extends"
+  | "include"
+  | "exclude"
+  | "references"
+  | "contentMappers";
+type AnOption = RootProperties | CompilerOptionName | string;
 
 /** Allows linking between options */
 export const relatedTo: [AnOption, AnOption[]][] = [
@@ -189,40 +241,17 @@ export const relatedTo: [AnOption, AnOption[]][] = [
   ["importsNotUsedAsValues", ["preserveValueImports", "verbatimModuleSyntax"]],
 ];
 
-/**
- * Options are taken from the compiler flags markdown docs...
- * So err, they are like 90% reliable.
- */
-
-function trueIf(name: string) {
-  return [
-    `\`true\` if [\`${name}\`](#${name});`,
-    "`false` otherwise.",
-  ];
-}
-
-export const defaultsForOptions = {
+export const defaultsForOptions: Record<string, string | string[] | undefined> = {
   ...Object.fromEntries(
-    ts.optionDeclarations.map((option) => [
-      option.name,
-      typeof option.defaultValueDescription === "object"
-        ? option.defaultValueDescription.message
-        : formatDefaultValue(
-          option.defaultValueDescription,
-          option.type === "list" ? option.element.type : option.type
-        ),
-    ])
+    Object.entries(schema.definitions.compilerOptions.properties)
+      .map(([name, prop]) => [name, extractSchemaDefault(prop)] as const)
+      .filter(([, value]) => value !== undefined)
   ),
-  allowSyntheticDefaultImports: [
-    "`true` if [`esModuleInterop`](#esModuleInterop) is enabled, [`module`](#module) is `system`, or [`moduleResolution`](#module-resolution) is `bundler`;",
-    "`false` otherwise.",
-  ],
-  alwaysStrict: trueIf("strict"),
-  declaration: trueIf("composite"),
-  esModuleInterop: [
-    "`true` if [`module`](#module) is `node16`, `nodenext`, or `preserve`;",
-    "`false` otherwise.",
-  ],
+  ...Object.fromEntries(
+    Object.entries(schema.definitions.typeAcquisition.properties)
+      .map(([name, prop]) => [name, extractSchemaDefault(prop)] as const)
+      .filter(([, value]) => value !== undefined)
+  ),
   exclude: [
     "node_modules",
     "bower_components",
@@ -230,97 +259,24 @@ export const defaultsForOptions = {
     "[`outDir`](#outDir)",
   ],
   include: ["`[]` if [`files`](#files) is specified;", "`**/*` otherwise."],
-  incremental: trueIf("composite"),
-  isolatedModules: trueIf("verbatimModuleSyntax"),
-  jsxFactory: "React.createElement",
   locale: "Platform specific.",
-  module: [
-    "`CommonJS` if [`target`](#target) is `ES5`;",
-    "`ES6`/`ES2015` otherwise.",
-  ],
-  moduleResolution: [
-    "`Node10` if [`module`](#module) is `CommonJS`;",
-    "`Node16` if [`module`](#module) is `Node16`, `Node18`, or `Node20`;",
-    "`NodeNext` if [`module`](#module) is `NodeNext`;",
-    "`Bundler` if [`module`](#module) is `Preserve`;",
-    "`Classic` otherwise.",
-  ],
-  newLine: "`lf`",
-  noImplicitAny: trueIf("strict"),
-  noImplicitThis: trueIf("strict"),
-  preserveConstEnums: trueIf("isolatedModules"),
-  reactNamespace: "React",
-  resolvePackageJsonExports: [
-    "`true` when [`moduleResolution`](#moduleResolution) is `node16`, `nodenext`, or `bundler`;",
-    "otherwise `false`",
-  ],
-  resolvePackageJsonImports: [
-    "`true` when [`moduleResolution`](#moduleResolution) is `node16`, `nodenext`, or `bundler`;",
-    "otherwise `false`",
-  ],
-  rootDir: "Computed from the list of input files.",
-  rootDirs: "Computed from the list of input files.",
-  strictBindCallApply: trueIf("strict"),
-  strictBuiltinIteratorReturn: trueIf("strict"),
-  strictFunctionTypes: trueIf("strict"),
-  useUnknownInCatchVariables: trueIf("strict"),
-  strictPropertyInitialization: trueIf("strict"),
-  strictNullChecks: trueIf("strict"),
-  target: [
-    "`es2023` if [`module`](#module) is `node20`;",
-    "`esnext` if [`module`](#module) is `nodenext`;",
-    "`ES5` otherwise.",
-  ],
-  useDefineForClassFields: [
-    "`true` if [`target`](#target) is `ES2022` or higher, including `ESNext`;",
-    "`false` otherwise.",
-  ],
-  allowImportingTsExtensions: trueIf("rewriteRelativeImportExtensions"),
 };
 
-function formatDefaultValue(
-  defaultValue: CommandLineOption["defaultValueDescription"],
-  type: CommandLineOption["type"]
-) {
-  if (defaultValue === undefined || typeof type !== "object")
-    return defaultValue;
-  // e.g. ScriptTarget.ES2015 -> "es6/es2015"
-  const synonyms = [...type]
-    .filter(([, value]) => value === defaultValue)
-    .map(([name]) => name);
-  return synonyms.length > 1
-    ? synonyms.map((name) => `\`${name}\``).join("/")
-    : synonyms[0];
-}
-
-export const allowedValues = {
+export const allowedValues: Record<string, string[] | undefined> = {
   ...Object.fromEntries(
-    [...ts.optionDeclarations, ...ts.optionsForWatch].map((option) => [
-      option.name,
-      formatAllowedValues(
-        option.type === "list" ? option.element.type : option.type
-      ),
-    ])
+    Object.entries(schema.definitions.compilerOptions.properties)
+      .map(([name, prop]) => [name, extractSchemaEnum(prop)] as const)
+      .filter(([, values]) => values !== undefined)
   ),
   jsxFactory: ["Any identifier or dotted identifier."],
   lib: undefined,
 };
 
-function formatAllowedValues(type: CommandLineOption["type"]) {
-  if (typeof type !== "object") return;
-  // Group and format synonyms: `es6`/`es2015`
-  const inverted: { [value: string]: string[] } = {};
-  for (const [name, value] of type) {
-    (inverted[value] ||= []).push(name);
-  }
-  return Object.values(inverted).map((synonyms) =>
-    synonyms.length > 1
-      ? synonyms.map((name) => `\`${name}\``).join("/")
-      : synonyms[0]
-  );
-}
-
 export const releaseToConfigsMap: { [key: string]: AnOption[] } = {
+  "7.1": ["contentMappers", "disableDynamicImportExtensionRewriting"],
+  "6.0": ["deduplicatePackages"],
+  "5.9": ["stableTypeOrdering"],
+  "5.8": ["erasableSyntaxOnly", "libReplacement"],
   "5.7": ["rewriteRelativeImportExtensions"],
   "5.6": ["strictBuiltinIteratorReturn", "noUncheckedSideEffectImports", "noCheck"],
   "5.5": ["isolatedDeclarations"],

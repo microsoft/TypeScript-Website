@@ -3,11 +3,12 @@ display: "Target"
 oneline: "Set the JavaScript language version for emitted JavaScript and include compatible library declarations."
 ---
 
-Modern browsers support all ES6 features, so `ES6` is a good choice.
-You might choose to set a lower target if your code is deployed to older environments, or a higher target if your code is guaranteed to run in newer environments.
+By default, TypeScript targets the latest stable ECMAScript version (`es2026` in TypeScript 7.1).
+You can set a lower target if your code is deployed to older environments, or `ESNext` for the latest proposed features.
 
 The `target` setting changes which JS features are downleveled and which are left intact.
-For example, an arrow function `() => this` will be turned into an equivalent `function` expression if `target` is ES5 or lower.
+For example, nullish coalescing (`a ?? b`) or optional chaining (`a?.b`) will be downleveled when targeting ECMAScript versions older than `ES2020`.
+As of TypeScript 7.0, `ES3` and `ES5` targets are no longer supported (`ES2015`/`ES6` is the lowest supported target).
 
 Changing `target` also changes the default value of [`lib`](#lib).
 You may "mix and match" `target` and `lib` settings as desired, but you could just set `target` for convenience.

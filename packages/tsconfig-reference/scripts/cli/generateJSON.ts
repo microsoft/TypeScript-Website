@@ -2,17 +2,20 @@
 // Data-dump all the CLI options
 
 /** Run with:
-     node --inspect-brk ./node_modules/.bin/ts-node packages/tsconfig-reference/scripts/cli/generateJSON.ts
-     pnpm ts-node scripts/cli/generateJSON.ts
+     pnpm run --filter=tsconfig-reference generate:json:cli
 */
 console.log("TSConfig Ref: JSON for CLI Opts");
 
-import ts from "typescript-for-docs";
-
-import { CommandLineOptionBase } from "../types";
 import { writeFileSync, readFileSync } from "fs";
 import { join } from "path";
 import prettier from "prettier";
+import {
+  CompilerOptionJSON,
+  extractSchemaEnum,
+  extractSchemaType,
+  loadTSConfigSchema,
+  parseTscAllOutput,
+} from "../types.js";
 import {
   deprecated,
   internal,
@@ -20,107 +23,92 @@ import {
   allowedValues,
   configToRelease,
 } from "../tsconfigRules.js";
-import { CompilerOptionName } from "../../data/_types";
 
 const toJSONString = (obj: any) =>
   prettier.format(JSON.stringify(obj, null, "  "), { filepath: "thing.json" });
 const writeJSON = (name: string, obj: any) =>
   writeFileSync(new URL(`../../data/${name}`, import.meta.url), toJSONString(obj));
-const writeString = (name: string, text: string) =>
-  writeFileSync(
-    new URL(`../../data/${name}`, import.meta.url),
-    prettier.format(text, { filepath: name })
-  );
 
-export interface CompilerOptionJSON extends CommandLineOptionBase {
-  releaseVersion?: string;
-  allowedValues?: string[];
-  categoryCode?: number;
-  related?: string[];
-  deprecated?: string;
-  internal?: true;
-  recommended?: true;
-  defaultValue?: string;
-  hostObj: string;
-}
+export type { CompilerOptionJSON };
 
-const tsconfigOpts: CompilerOptionJSON[] = JSON.parse(readFileSync(join("data", "tsconfigOpts.json"), "utf8"));
-
-const notCompilerFlags = [
-  // @ts-ignore
-  ...ts.optionsForWatch,
-  // @ts-ignore
-  ...ts.buildOpts,
-];
-
-// @ts-ignore
-const allFlags = ts.optionDeclarations.concat(notCompilerFlags) as CompilerOptionJSON[];
-const allOptions = Array.from(new Set(allFlags)).sort((l, r) => l.name.localeCompare(r.name));
-
-// The import from TS isn't 'clean'
-const buildOpts = ["build", "verbose", "dry", "clean", "force"];
-// @ts-ignore
-const watchOpts = [...ts.optionsForWatch.map((opt) => opt.name), "watch"];
-
-// Cut down the list
-const filteredOptions = allOptions
-  // .filter((o) => !denyList.includes(o.name as CompilerOptionName))
-  .filter((o) => "description" in o);
-
-filteredOptions.forEach((option) => {
-  const name = option.name as CompilerOptionName;
-
-  // Convert JS Map types to a JSONable obj
-  if ("type" in option && typeof option.type === "object" && "get" in option.type) {
-    // Option definitely has a map obj, need to resolve it
-    const newOptions: Record<string, any> = {};
-    option.type.forEach((v, k) => (newOptions[k] = v));
-    // @ts-ignore
-    option.type = newOptions;
-  }
-
-  if (deprecated.includes(name)) {
-    option.deprecated = "Deprecated";
-  }
-
-  if (internal.includes(name)) {
-    option.internal = true;
-  }
-
-  if (name in allowedValues) {
-    option.allowedValues = (allowedValues as any)[name];
-  }
-
-  if (name in configToRelease) {
-    option.releaseVersion = (configToRelease as any)[name];
-  }
-
-  if (name in defaultsForOptions) {
-    const defaultValue = (defaultsForOptions as any)[name];
-    option.defaultValue = Array.isArray(defaultValue) ? defaultValue.join(" ") : defaultValue;
-  }
-
-  delete option.shortName;
-  delete option.category;
-
-  const inTSConfigOpts = !!tsconfigOpts.find((opt) => opt.name === option.name);
-
-  // @ts-ignore
-  const inWatchOrTypeAcquisition = !!ts.optionsForWatch
-    // @ts-ignore
-    .concat(ts.typeAcquisitionDeclarations)
-    .find((opt) => opt.name === option.name);
-
-  option.isTSConfigOnly = inTSConfigOpts || inWatchOrTypeAcquisition;
-});
-
-const strippedOpts = filteredOptions.filter(
-  (opt) => !buildOpts.includes(opt.name) && !watchOpts.includes(opt.name)
+const schema = loadTSConfigSchema();
+const tsconfigOpts: CompilerOptionJSON[] = JSON.parse(
+  readFileSync(join("data", "tsconfigOpts.json"), "utf8")
 );
+const tsconfigOptNames = new Set(tsconfigOpts.map((o) => o.name));
+const typeAcquisitionNames = new Set(Object.keys(schema.definitions.typeAcquisition.properties));
+
+// `tsc --all` omits `type:` lines for CLI-only and build options; record non-boolean ones here.
+const cliOptionTypes: Record<string, string> = {
+  builders: "number",
+  checkers: "number",
+  locale: "string",
+  pprofDir: "string",
+  project: "string",
+};
+
+const tscAll = parseTscAllOutput();
+const allOptions: CompilerOptionJSON[] = tscAll
+  .filter((o) => o.description)
+  .sort((l, r) => l.name.localeCompare(r.name))
+  .map((parsed) => {
+    const name = parsed.name;
+    const schemaProp = schema.definitions.compilerOptions.properties[name];
+    const enumValues = schemaProp ? extractSchemaEnum(schemaProp) : parsed.allowedValues;
+    const rawType = schemaProp
+      ? extractSchemaType(schemaProp)
+      : cliOptionTypes[name] || parsed.type || (enumValues ? "string" : "boolean");
+    const type: string | Record<string, string> =
+      enumValues && rawType !== "list"
+        ? Object.fromEntries(enumValues.map((v) => [v, v]))
+        : rawType;
+
+    const option: CompilerOptionJSON = {
+      name,
+      type,
+      description: { message: parsed.description! },
+      isTSConfigOnly: tsconfigOptNames.has(name) || typeAcquisitionNames.has(name),
+      hostObj: parsed.isBuildOption ? "build" : "compilerOptions",
+    };
+
+    if (deprecated.includes(name)) {
+      option.deprecated = "Deprecated";
+    }
+
+    if (internal.includes(name)) {
+      option.internal = true;
+    }
+
+    if (name in allowedValues && allowedValues[name] !== undefined) {
+      option.allowedValues = allowedValues[name];
+    } else if (enumValues && name !== "lib") {
+      option.allowedValues = enumValues;
+    }
+
+    if (name in configToRelease) {
+      option.releaseVersion = configToRelease[name];
+    }
+
+    if (name in defaultsForOptions && defaultsForOptions[name] !== undefined) {
+      const defaultValue = defaultsForOptions[name];
+      option.defaultValue = Array.isArray(defaultValue) ? defaultValue.join(" ") : defaultValue;
+    } else if (parsed.defaultValue && parsed.defaultValue !== "undefined") {
+      option.defaultValue = parsed.defaultValue;
+    }
+
+    return option;
+  });
+
+const buildOptNames = new Set([
+  "build",
+  ...tscAll.filter((o) => o.isBuildOption).map((o) => o.name),
+]);
+
+const strippedOpts = allOptions.filter((opt) => !buildOptNames.has(opt.name));
 
 writeJSON("cliOpts.json", {
   cli: strippedOpts.filter((opt) => !opt.isTSConfigOnly),
-  build: filteredOptions.filter((opt) => buildOpts.includes(opt.name)),
-  watch: filteredOptions.filter((opt) => watchOpts.includes(opt.name)),
+  build: allOptions.filter((opt) => buildOptNames.has(opt.name)),
   options: strippedOpts.filter((opt) => opt.isTSConfigOnly),
 });
+
