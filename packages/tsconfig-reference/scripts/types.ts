@@ -1,6 +1,7 @@
 import { execFileSync } from "child_process";
 import { readFileSync } from "fs";
 import { createRequire } from "module";
+import { dirname, join } from "path";
 
 export interface JSONSchemaProperty {
   type?: string | string[];
@@ -79,7 +80,7 @@ export function parseTscAllOutput(): ParsedCLIOption[] {
   if (cachedTscAll) return cachedTscAll;
 
   const pkgPath = require.resolve("typescript-for-docs/package.json");
-  const tscBin = new URL("./bin/tsc", `file://${pkgPath}`).pathname;
+  const tscBin = join(dirname(pkgPath), "bin", "tsc");
   const output = execFileSync(process.execPath, [tscBin, "--all"], { encoding: "utf8" });
 
   const results: ParsedCLIOption[] = [];
