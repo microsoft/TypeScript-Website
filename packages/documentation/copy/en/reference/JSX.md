@@ -105,6 +105,33 @@ The user should use a named import to import `h`.
 import { h } from 'preact';
 ```
 
+Here is a complete example of a custom factory named `h`. With `"jsx": "react"` and `"jsxFactory": "h"`, TypeScript uses `h.JSX` to check JSX and emits calls to the imported `h` function. Put the function and its namespace in the same module so they share a name:
+
+```ts
+// factory.ts
+export function h(tag: string, props: { text: string } | null) {
+  return { tag, text: props?.text ?? "" };
+}
+
+export namespace h {
+  export namespace JSX {
+    export type Element = ReturnType<typeof h>;
+    export interface IntrinsicElements {
+      heading: { text: string };
+    }
+  }
+}
+```
+
+```tsx
+// app.tsx
+import { h } from "./factory";
+
+export const heading = <heading text="Hello" />;
+```
+
+Only `<heading>` is declared, and its `text` attribute must be a string. For example, `<heading text={42} />` is a type error. No global `JSX` declaration is needed.
+
 For the `jsx` options `react-jsx` and `react-jsxdev`, the `JSX` namespace should be exported from the matching entry points. For `react-jsx` this is `${jsxImportSource}/jsx-runtime`. For `react-jsxdev`, this is `${jsxImportSource}/jsx-dev-runtime`. Since these don’t use a file extension, you must use the [`exports`](https://nodejs.org/api/packages.html#exports) field in `package.json` map in order to support ESM users.
 
 ```json 
