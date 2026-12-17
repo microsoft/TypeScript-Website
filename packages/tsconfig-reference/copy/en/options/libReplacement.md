@@ -17,6 +17,5 @@ For example, you could lock your `dom` libraries onto a specific version of [the
 
 When installed, a package called `@typescript/lib-dom` should exist, and TypeScript would always look there when searching for `lib.dom.d.ts`.
 
-The `--libReplacement` flag allows you to disable this behavior.
-If you're not using any `@typescript/lib-*` packages, you can now disable those package lookups with `--libReplacement false`.
-In the future, `--libReplacement false` may become the default, so if you currently rely on the behavior you should consider explicitly enabling it with `--libReplacement true`.
+The `--libReplacement` flag controls whether TypeScript performs these `@typescript/lib-*` package lookups.
+As of TypeScript 6.0, `--libReplacement` defaults to `false`. If you rely on `@typescript/lib-*` replacement packages, explicitly enable it with `"libReplacement": true`.

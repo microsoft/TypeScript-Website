@@ -29,12 +29,11 @@ Would echo paths like:
 
 ```
 $ npm run tsc
-path/to/example/node_modules/typescript/lib/lib.d.ts
-path/to/example/node_modules/typescript/lib/lib.es5.d.ts
+path/to/example/node_modules/typescript/lib/lib.es2026.full.d.ts
+path/to/example/node_modules/typescript/lib/lib.es2026.d.ts
+...
 path/to/example/node_modules/typescript/lib/lib.dom.d.ts
-path/to/example/node_modules/typescript/lib/lib.webworker.importscripts.d.ts
-path/to/example/node_modules/typescript/lib/lib.scripthost.d.ts
 path/to/example/index.ts
 ```
 
-Note if using TypeScript 4.2, prefer [`explainFiles`](#explainFiles) which offers an explanation of why a file was added too.
+Note that since TypeScript 4.2, [`explainFiles`](#explainFiles) is generally preferred because it also explains why each file was included.

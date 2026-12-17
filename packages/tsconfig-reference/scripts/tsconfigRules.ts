@@ -135,7 +135,6 @@ export const rootOptNames = [
 /** You should use this! */
 export const recommended = [
   "strict",
-  "alwaysStrict",
   "strictNullChecks",
   "strictBindCallApply",
   "strictBuiltinIteratorReturn",
@@ -144,7 +143,6 @@ export const recommended = [
   "noImplicitAny",
   "noImplicitThis",
   "useUnknownInCatchVariables",
-  "esModuleInterop",
   "skipLibCheck",
   "forceConsistentCasingInFileNames",
   "exactOptionalPropertyTypes",
@@ -164,7 +162,6 @@ export const relatedTo: [AnOption, AnOption[]][] = [
   [
     "strict",
     [
-      "alwaysStrict",
       "strictNullChecks",
       "strictBindCallApply",
       "strictBuiltinIteratorReturn",
@@ -175,7 +172,6 @@ export const relatedTo: [AnOption, AnOption[]][] = [
       "useUnknownInCatchVariables",
     ],
   ],
-  ["alwaysStrict", ["strict"]],
   ["strictNullChecks", ["strict"]],
   ["strictBindCallApply", ["strict"]],
   ["strictBuiltinIteratorReturn", ["strict"]],
@@ -189,7 +185,6 @@ export const relatedTo: [AnOption, AnOption[]][] = [
   ["esModuleInterop", ["allowSyntheticDefaultImports"]],
 
   ["out", ["outDir", "outFile"]],
-  ["outDir", ["out", "outFile"]],
   ["outFile", ["out", "outDir"]],
 
   ["diagnostics", ["extendedDiagnostics"]],
@@ -202,7 +197,7 @@ export const relatedTo: [AnOption, AnOption[]][] = [
   ["include", ["files", "exclude"]],
   ["exclude", ["include", "files"]],
 
-  ["importHelpers", ["noEmitHelpers", "downlevelIteration"]],
+  ["importHelpers", ["noEmitHelpers"]],
   ["noEmitHelpers", ["importHelpers"]],
   ["downlevelIteration", ["importHelpers"]],
 
@@ -222,8 +217,8 @@ export const relatedTo: [AnOption, AnOption[]][] = [
   ["declarationDir", ["declaration"]],
   ["emitDeclarationOnly", ["declaration"]],
 
-  ["module", ["moduleResolution", "esModuleInterop", "allowImportingTsExtensions", "allowArbitraryExtensions", "resolveJsonModule"]],
-  ["moduleResolution", ["module", "paths", "baseUrl", "rootDirs", "moduleSuffixes", "customConditions", "resolvePackageJsonExports", "resolvePackageJsonImports"]],
+  ["module", ["moduleResolution", "allowImportingTsExtensions", "allowArbitraryExtensions", "resolveJsonModule"]],
+  ["moduleResolution", ["module", "paths", "rootDirs", "moduleSuffixes", "customConditions", "resolvePackageJsonExports", "resolvePackageJsonImports"]],
   ["customConditions", ["moduleResolution", "resolvePackageJsonExports", "resolvePackageJsonImports"]],
   ["resolvePackageJsonExports", ["moduleResolution", "customConditions", "resolvePackageJsonImports"]],
   ["resolvePackageJsonImports", ["moduleResolution", "customConditions", "resolvePackageJsonExports"]],

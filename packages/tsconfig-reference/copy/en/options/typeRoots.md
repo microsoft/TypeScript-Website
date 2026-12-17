@@ -3,11 +3,10 @@ display: "Type Roots"
 oneline: "Specify multiple folders that act like `./node_modules/@types`."
 ---
 
-By default all _visible_ "`@types`" packages are included in your compilation.
-Packages in `node_modules/@types` of any enclosing folder are considered _visible_.
-For example, that means packages within `./node_modules/@types/`, `../node_modules/@types/`, `../../node_modules/@types/`, and so on.
+Specifies the folders that TypeScript searches when resolving global `@types` packages listed in [`types`](#types) (by default, `node_modules/@types` in enclosing folders).
+In TypeScript 5.9 and below, all _visible_ `@types` packages were included automatically when `types` was not set; since TypeScript 6.0, `types` defaults to `[]`, so global `@types` packages are only included when listed in [`types`](#types).
 
-If `typeRoots` is specified, _only_ packages under `typeRoots` will be included. For example:
+If `typeRoots` is specified, _only_ folders under `typeRoots` will be searched instead of `node_modules/@types`. For example:
 
 ```json tsconfig
 {
@@ -17,5 +16,5 @@ If `typeRoots` is specified, _only_ packages under `typeRoots` will be included.
 }
 ```
 
-This config file will include _all_ packages under `./typings` and `./vendor/types`, and no packages from `./node_modules/@types`.
+This config file will look for type packages under `./typings` and `./vendor/types`, and ignore `./node_modules/@types`.
 All paths are relative to the `tsconfig.json`.

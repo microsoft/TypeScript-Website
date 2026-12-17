@@ -3,8 +3,8 @@ display: "Extends"
 oneline: "Specify one or more path or node module references to base configuration files from which settings are inherited."
 ---
 
-The value of `extends` is a string which contains a path to another configuration file to inherit from.
-The path may use Node.js style resolution.
+The value of `extends` is a string or an array of strings containing paths to other configuration files to inherit from.
+The paths may use Node.js style resolution. When an array is provided, later configuration files override earlier ones.
 
 The configuration from the base file are loaded first, then overridden by those in the inheriting config file. All relative paths found in the configuration file will be resolved relative to the configuration file they originated in.
 
