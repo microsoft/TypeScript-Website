@@ -10,4 +10,6 @@ Specify the module resolution strategy:
 - `'node10'` (previously called `'node'`, TypeScript 6.0 and below) was used for Node.js versions older than v10, which only support CommonJS `require`. It was deprecated in TypeScript 6.0 and removed in TypeScript 7.0.
 - `'classic'` (TypeScript 6.0 and below) was used in TypeScript before the release of 1.6. It was deprecated in TypeScript 6.0 and removed in TypeScript 7.0.
 
+`node10` and `classic` are deprecated in TypeScript 6.0 and will stop working in 7.0. Set `ignoreDeprecations: "6.0"` to keep using them for now.
+
 There are reference pages explaining the [theory behind TypeScript’s module resolution](https://www.typescriptlang.org/docs/handbook/modules/theory.html#module-resolution) and the [details of each option](/docs/handbook/modules/reference.html#the-moduleresolution-compiler-option).
