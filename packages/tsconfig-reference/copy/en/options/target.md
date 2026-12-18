@@ -10,6 +10,8 @@ The `target` setting changes which JS features are downleveled and which are lef
 For example, nullish coalescing (`a ?? b`) or optional chaining (`a?.b`) will be downleveled when targeting ECMAScript versions older than `ES2020`.
 As of TypeScript 7.0, `ES3` and `ES5` targets are no longer supported (`ES2015`/`ES6` is the lowest supported target).
 
+`ES3` has been removed in TypeScript 6.0, and `ES5` is deprecated. Setting either one is an error unless you add `"ignoreDeprecations": "6.0"`.
+
 Changing `target` also changes the default value of [`lib`](#lib).
 You may "mix and match" `target` and `lib` settings as desired, but you could just set `target` for convenience.
 
