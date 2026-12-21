@@ -224,7 +224,9 @@ export const createTypeScriptSandbox = (
   })
 
   const textUpdated = () => {
-    const code = editor.getModel()!.getValue()
+    const model = editor.getModel()
+    if (!model) return
+    const code = model.getValue()
 
     if (config.supportTwoslashCompilerOptions) {
       const configOpts = getTwoSlashCompilerOptions(code)
