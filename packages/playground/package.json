@@ -25,6 +25,7 @@
     "jest": "^30.5.2",
     "monaco-editor": "^0.32.1",
     "monaco-typescript": "^4.10.0",
+    "ts-jest": "^29.4.15",
     "typescript": "*"
   }
 }

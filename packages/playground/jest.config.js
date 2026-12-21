@@ -1,0 +1,1 @@
+module.exports = { testEnvironment: "node", transform: { "^.+\\.tsx?$": ["ts-jest", { tsconfig: { types: ["jest", "node"], module: "commonjs" } }] } }

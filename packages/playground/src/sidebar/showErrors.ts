@@ -4,63 +4,61 @@ import { PlaygroundPlugin, PluginFactory, Playground } from ".."
 import { localize } from "../localizeWithFallback"
 
 export const showErrors: PluginFactory = (i, utils) => {
-  let container: HTMLElement
   let sandbox: Sandbox
   let ds: ReturnType<typeof utils.createDesignSystem>
-  let prevMarkers: number[] = []
+  let prevKey = ""
+  let updateID = 0
+  let changeDecoratorsDispose: IDisposable | undefined
 
-  const updateUI = () => {
+  const updateUI = async () => {
     if (!sandbox) return
+    const id = ++updateID
     const model = sandbox.getModel()
-    const markers = sandbox.monaco.editor.getModelMarkers({ resource: model.uri })
-
-    // Bail early if there's nothing to show
-    if (!markers.length) {
-      prevMarkers = []
-      ds.showEmptyScreen(localize("play_sidebar_errors_no_errors", "No errors"))
-      return
-    }
+    const worker = await sandbox.getWorkerProcess()
+    const compilerDiagnostics = await worker.getCompilerOptionsDiagnostics(model.uri.toString())
+    if (id !== updateID) return
 
     // @ts-ignore
     const playground: Playground = window.playground
+    if (!playground || playground.getCurrentPlugin().id !== "errors") return
 
-    if (!playground) return
-    if (playground.getCurrentPlugin().id !== "errors") return
+    const markers = sandbox.monaco.editor.getModelMarkers({ resource: model.uri })
+    const key = JSON.stringify([
+      markers.map(m => [m.severity, m.startLineNumber, m.startColumn, m.endLineNumber, m.endColumn, m.message]),
+      compilerDiagnostics.map(d => [d.category, d.code, d.messageText]),
+    ])
+    if (key === prevKey) return
+    prevKey = key
 
     ds.clearDeltaDecorators(true)
-
-    // The hover can trigger this, so avoid that loop
-    const markerIDs = markers.filter(m => m.severity !== 1).map(m => m.startColumn + m.startLineNumber)
-    if (markerIDs.length === prevMarkers.length && markerIDs.every((value, index) => value === prevMarkers[index])) return
-    prevMarkers = markerIDs
-
-    // Clean any potential empty screens
+    if (!markers.length && !compilerDiagnostics.length) {
+      ds.showEmptyScreen(localize("play_sidebar_errors_no_errors", "No errors"))
+      return
+    }
     ds.clear()
     ds.subtitle("Errors in code")
-    ds.listDiags(model, markersToTSDiags(model, markers))
+    ds.listDiags(model, [...compilerDiagnostics, ...markersToTSDiags(model, markers)])
   }
-
-  let changeDecoratorsDispose: IDisposable | undefined
 
   const plugin: PlaygroundPlugin = {
     id: "errors",
     displayName: i("play_sidebar_errors"),
     didMount: (_sandbox, _container) => {
       sandbox = _sandbox
-      container = _container
-      ds = utils.createDesignSystem(container)
+      ds = utils.createDesignSystem(_container)
       changeDecoratorsDispose = sandbox.getModel().onDidChangeDecorations(updateUI)
-      prevMarkers = []
+      prevKey = ""
       updateUI()
     },
+    modelChangedDebounce: updateUI,
     didUnmount: () => {
+      updateID++
       if (changeDecoratorsDispose) changeDecoratorsDispose.dispose()
       if (ds) ds.clearDeltaDecorators(true)
     },
   }
   return plugin
 }
-
 const markersToTSDiags = (
   model: import("monaco-editor").editor.IModel,
   markers: import("monaco-editor").editor.IMarker[]
