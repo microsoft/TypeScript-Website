@@ -1226,7 +1226,8 @@ if (box.hasValue()) {
 
 TypeScript offers special syntax for turning a constructor parameter into a class property with the same name and value.
 These are called _parameter properties_ and are created by prefixing a constructor argument with one of the visibility modifiers `public`, `private`, `protected`, or `readonly`.
-The resulting field gets those modifier(s):
+The resulting field gets those modifier(s). In a base class, you can read both the parameter and the property from the start of the constructor body.
+In a derived class, the property is initialized after the call to `super()`.
 
 ```ts twoslash
 // @errors: 2341
@@ -1236,7 +1237,7 @@ class Params {
     protected y: number,
     private z: number
   ) {
-    // No body necessary
+    console.log(x, this.x); // Both have the value passed for x
   }
 }
 const a = new Params(1, 2, 3);
