@@ -95,6 +95,6 @@ function addTypedObjectToCache<Type, Cache extends CacheHostGeneric<Type>>(obj: 
 
 // For more examples of generics with classes and interfaces:
 //
-// example:advanced-classes
+// example:generic-classes
 // example:typescript-with-react
 // https://www.typescriptlang.org/docs/handbook/generics.html
