@@ -197,7 +197,9 @@ Released:
 
 </blockquote>
 
-Constructs a type by picking all properties from `Type` and then removing `Keys` (string literal or union of string literals). The opposite of [`Pick`](#picktype-keys).
+Constructs a type by removing the properties named by `Keys` from `Type`.
+`Keys` can be a string, number, symbol, or a union of these. For example, `Omit<Type, symbol>` removes all symbol keys from `Type`.
+The opposite of [`Pick`](#picktype-keys).
 
 ### Example
 
