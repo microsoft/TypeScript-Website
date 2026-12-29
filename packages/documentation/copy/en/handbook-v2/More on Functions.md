@@ -813,6 +813,34 @@ function sum({ a, b, c }: ABC) {
 
 ## Assignability of Functions
 
+### Functions with Fewer Parameters
+
+A function can ignore arguments that its caller supplies.
+For example, a callback that only uses a value can stand in for one that also receives an index:
+
+```ts twoslash
+function logValue(value: number) {
+  console.log(value);
+}
+
+let visit: (value: number, index: number) => void = logValue;
+visit(42, 0);
+```
+
+The caller still supplies both arguments, and `logValue` only uses the first.
+The reverse assignment would let a caller omit an argument that the implementation requires:
+
+```ts twoslash
+// @errors: 2322
+function logEntry(value: number, index: number) {
+  console.log(index, value);
+}
+
+let printValue: (value: number) => void = logEntry;
+```
+
+See [Optional Parameters in Callbacks](#optional-parameters-in-callbacks) for why the caller's function type keeps the index required.
+
 ### Return type `void`
 
 The `void` return type for functions can produce some unusual, but expected behavior.
