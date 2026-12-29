@@ -187,6 +187,31 @@ type Flatten<Type> = Type extends Array<infer Item> ? Item : Type;
 Here, we used the `infer` keyword to declaratively introduce a new generic type variable named `Item` instead of specifying how to retrieve the element type of `Type` within the true branch.
 This frees us from having to think about how to dig through and probing apart the structure of the types we're interested in.
 
+The pattern can also describe a tuple.
+Here, `First` infers the type of the first element and allows any number of elements after it:
+
+```ts twoslash
+type First<T> = T extends [infer Head, ...unknown[]] ? Head : never;
+
+type Letter = First<["a", "b", "c"]>;
+//   ^?
+type Empty = First<[]>;
+//   ^?
+```
+
+An empty tuple has no first element, so it falls through to `never`.
+We can even infer several parts of a string literal by matching a template literal type:
+
+```ts twoslash
+type SplitVersion<S extends string> =
+  S extends `${infer Major}.${infer Minor}.${infer Patch}`
+    ? [Major, Minor, Patch]
+    : never;
+
+type Parts = SplitVersion<"4.1.2">;
+//   ^?
+```
+
 We can write some useful helper type aliases using the `infer` keyword.
 For example, for simple cases, we can extract the return type out from function types:
 
