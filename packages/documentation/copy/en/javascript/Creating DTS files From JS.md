@@ -7,19 +7,19 @@ translatable: true
 ---
 
 [With TypeScript 3.7](/docs/handbook/release-notes/typescript-3-7.html#--declaration-and---allowjs),
-TypeScript added support for generating .d.ts files from JavaScript using JSDoc syntax.
+TypeScript added support for generating `.d.ts` files from JavaScript using JSDoc syntax.
 
-This set up means you can own the editor experience of TypeScript-powered editors without porting your project to TypeScript, or having to maintain .d.ts files in your codebase.
+This set up means you can own the editor experience of TypeScript-powered editors without porting your project to TypeScript, or having to maintain `.d.ts` files in your codebase.
 TypeScript supports most JSDoc tags, you can find [the reference here](/docs/handbook/type-checking-javascript-files.html#supported-jsdoc).
 
 ## Setting up your Project to emit .d.ts files
 
-To add creation of .d.ts files in your project, you will need to do up-to four steps:
+To add creation of `.d.ts` files in your project, you will need to do up-to four steps:
 
 - Add TypeScript to your dev dependencies
 - Add a `tsconfig.json` to configure TypeScript
-- Run the TypeScript compiler to generate the corresponding d.ts files for JS files
-- (optional) Edit your package.json to reference the types
+- Run the TypeScript compiler to generate the corresponding `d.ts` files for JS files
+- (optional) Edit your `package.json` to reference the types
 
 ### Adding TypeScript
 
@@ -69,7 +69,7 @@ You want to make sure these files are included in your package if you have the f
 
 ## Editing the package.json
 
-TypeScript replicates the node resolution for modules in a `package.json`, with an additional step for finding .d.ts files.
+TypeScript replicates the node resolution for modules in a `package.json`, with an additional step for finding `.d.ts` files.
 Roughly, the resolution will first check the optional `types` field, then the `"main"` field, and finally will try `index.d.ts` in the root.
 
 | Package.json              | Location of default .d.ts      |
@@ -78,7 +78,7 @@ Roughly, the resolution will first check the optional `types` field, then the `"
 | "types": "main.d.ts"      | main.d.ts                      |
 | "types": "./dist/main.js" | ./dist/main.d.ts               |
 
-If absent, then "main" is used
+If absent, then `"main"` is used.
 
 | Package.json             | Location of default .d.ts |
 | :----------------------- | :------------------------ |
@@ -88,4 +88,4 @@ If absent, then "main" is used
 
 ## Tips
 
-If you'd like to write tests for your .d.ts files, try [tsd](https://github.com/SamVerschueren/tsd) or [TSTyche](https://github.com/tstyche/tstyche).
+If you'd like to write tests for your `.d.ts` files, try [tsd](https://github.com/SamVerschueren/tsd) or [TSTyche](https://github.com/tstyche/tstyche).
