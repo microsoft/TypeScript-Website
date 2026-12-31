@@ -198,7 +198,7 @@ Released:
 </blockquote>
 
 Constructs a type by removing the properties named by `Keys` from `Type`.
-`Keys` can be a string, number, symbol, or a union of these. For example, `Omit<Type, symbol>` removes all symbol keys from `Type`.
+`Keys` is usually a union of literal string or number key types. It can also be a broad type such as `symbol`, so `Omit<Type, symbol>` removes every symbol-keyed property from `Type`.
 The opposite of [`Pick`](#picktype-keys).
 
 ### Example
